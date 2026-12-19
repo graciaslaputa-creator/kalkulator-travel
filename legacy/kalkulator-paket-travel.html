@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>TravelDesk — by hardika.pinanta</title>
+<meta name="claude:search" content="Kalkulator harga paket travel untuk hotel, ferry, van atau mobil, dan biaya lain. Masukkan harga modal dan markup 1 sampai 100 persen, lalu dapatkan harga jual IDR, SGD dan MYR, profit, serta teks penawaran dan rekap internal yang siap disalin. Tidak menyimpan data. Mirip spreadsheet penawaran tour.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f5f7;--card:#fff;--ink:#14232e;--mut:#5b6b77;--line:#d5dde3;--acc:#0e7c86;--acc-ink:#fff;--soft:#e4f1f2;--warn:#b42318;--field:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root:not([data-theme="light"]){}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e171d;--card:#16232b;--ink:#e6eef2;--mut:#93a5b1;--line:#2a3b46;--acc:#4cc2cc;--acc-ink:#08242a;--soft:#17353b;--warn:#ff8a80;--field:#0f1b21;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e171d;--card:#16232b;--ink:#e6eef2;--mut:#93a5b1;--line:#2a3b46;--acc:#4cc2cc;--acc-ink:#08242a;--soft:#17353b;--warn:#ff8a80;--field:#0f1b21;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:20px 16px 56px}
+h1{font-size:24px;margin:0 0 2px;font-weight:600}
+h2{font-size:16px;margin:0 0 12px;font-weight:600}
+.sub{color:var(--mut);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:3px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:38px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.mk{display:flex;gap:10px;align-items:center}.mk input[type=range]{padding:0;min-height:0;accent-color:var(--acc)}.mk input[type=number]{width:84px}
+.chk{display:flex;gap:8px;align-items:center;margin-top:24px}.chk input{width:auto;min-height:0}.chk label{margin:0;color:var(--ink)}
+.item{border-left:4px solid var(--acc)}
+.ih{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.ih h2{margin:0}
+button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;min-height:38px}
+button.p{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:600}
+button.x{color:var(--warn)}
+.adds{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.res{margin-top:12px;padding:10px 12px;background:var(--soft);border-radius:6px;display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px}
+.res b{font-variant-numeric:tabular-nums}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.sum div{background:var(--soft);border-radius:8px;padding:10px 12px}
+.sum span{display:block;font-size:12.5px;color:var(--mut)}
+.sum b{overflow-wrap:anywhere;font-size:18px;font-variant-numeric:tabular-nums}
+.big{grid-column:1/-1}
+.pax-result{border:2px solid var(--acc)}.pax-price{display:block;font-size:32px;color:var(--acc);font-weight:600;overflow-wrap:anywhere}.pax-result .sum{margin-top:12px}
+#status{margin-top:10px;font-weight:600}
+.bad{color:var(--warn)}
+textarea{min-height:230px;font-family:inherit;line-height:1.5;resize:vertical}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.bar h2{margin:0}.bar{gap:12px;flex-wrap:wrap}.grid>div,.sum>div{min-width:0}button:disabled{opacity:.5;cursor:default}
+.note{color:var(--mut);font-size:13px;margin-top:8px}
+
+/* Application workspace */
+:root{--bg:#f5f6f8;--ink:#23332e;--mut:#76817c;--line:#e5e9e6;--acc:#267956;--soft:#f0f6f2;--field:#fcfdfc}
+body{font-size:14px}.sidebar{position:fixed;inset:0 auto 0 0;width:230px;background:#fff;border-right:1px solid var(--line);padding:34px 22px;display:flex;flex-direction:column;z-index:20}.brand{display:flex;align-items:center;text-decoration:none;color:var(--ink);font-size:23px;font-weight:600;letter-spacing:-1px}.brand>span:not(.brand-icon):not(.brand-dot){font-weight:400}.brand-icon{display:grid;place-items:center;width:34px;height:34px;background:var(--acc);color:white;border-radius:10px;margin-right:9px;font-size:26px}.brand-dot{color:var(--acc)}.nav-label{font-size:10px;letter-spacing:1.7px;color:#89968f;margin:48px 12px 14px}.nav-button{border:0;width:100%;display:flex;align-items:center;gap:12px;text-align:left;margin:5px 0;padding:13px 12px;background:transparent;font-size:13px;color:#6d7973}.nav-button.active{background:#eaf3ed;color:#226d4c;font-weight:600}.nav-icon{font-size:21px;width:22px;line-height:1}.side-note{background:#f6f8f4;border-radius:14px;padding:20px 17px;margin-top:auto}.mini-mark{font-size:10px;letter-spacing:1px;color:#667b67}.side-note h3{font-size:17px;line-height:1.5;margin:14px 0 8px;font-weight:500}.side-note p{font-size:12px;color:var(--mut)}.route-art{display:flex;align-items:center;gap:6px;color:#789d71;margin-top:24px}.route-art i{width:7px;height:7px;border-radius:50%;border:2px solid #789d71}.side-footer{display:flex;align-items:center;gap:10px;margin-top:24px;padding-top:24px;border-top:1px solid var(--line);font-size:12px}.side-footer small{display:block;font-size:10px;color:var(--mut);margin-top:3px}.avatar{background:#eee9dd;color:#83754d;padding:9px;border-radius:50%;font-size:11px}.app-main{margin-left:230px}.topbar{height:83px;background:#fff;border-bottom:1px solid var(--line);padding:0 38px;display:flex;align-items:center;justify-content:space-between;gap:12px}.breadcrumb{display:flex;gap:16px;font-size:12px;color:#85908a}.breadcrumb strong{font-weight:500;color:#34463c}.language{display:flex;align-items:center;gap:12px}.language label{font-size:11px;margin:0}.language select{width:118px;min-height:36px;font-size:12px;background:#fff}.wrap{max-width:1550px;padding:34px 38px 24px}.page-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}.eyebrow{font-size:10px;letter-spacing:1.8px;color:#6c8c75;margin-bottom:8px}h1{font-size:30px;letter-spacing:-1px;font-weight:500}.sub{font-size:13px;margin:7px 0 0}.page-heading button{background:white;font-size:12px;white-space:nowrap;border-radius:8px;padding:10px 16px}.session-note{display:flex;align-items:center;gap:8px;font-size:11px;color:#6c7872;margin-bottom:22px;flex-wrap:wrap}.status-dot{display:inline-block;width:6px;height:6px;background:#6e9b72;border-radius:50%;flex-shrink:0}.example-note{margin-left:auto;color:#879087}.workspace-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}.editor{min-width:0}.step-tabs{display:flex;border-bottom:1px solid #dfe6e1;margin-bottom:22px;gap:8px}.step-tabs button{flex:1;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:0 4px 17px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:#8a938e}.step-tabs button.active{border-bottom-color:var(--acc);color:var(--acc);font-weight:600}.step-num{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#e8ece9;font-size:11px}.active .step-num{background:var(--acc);color:#fff}.card{padding:24px;border-radius:12px;margin-bottom:18px;box-shadow:0 3px 5px #203f2e02}.section-label{font-size:9px;color:#819086;letter-spacing:1.6px;margin-bottom:9px}h2{font-size:17px;font-weight:500;margin-bottom:22px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 16px}label{font-size:11px;color:#65736b;margin-bottom:7px}input,select,textarea{border-radius:7px;min-height:43px;padding:10px 12px;font-size:13px}input::placeholder,textarea::placeholder{color:#a0aaa3}input[readonly]{background:#f2f5f2;color:#819087}.chk{grid-column:1/-1;margin-top:0}.chk label{font-size:11px}.mk input[type=number]{width:70px}.note{font-size:11px;line-height:1.7}.panel-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:11px;color:var(--mut);margin:20px 0}.panel-footer button{font-size:12px;padding:11px 16px}.results{position:sticky;top:24px}.summary-card{padding:23px;background:#fff}.summary-card>h2{margin-bottom:18px}.pax-result.card{background:#edf5ed;border:0;padding:20px;margin:0 0 24px;border-radius:10px;box-shadow:none}.pax-result label{color:#4b7054}.pax-price{font-size:33px;letter-spacing:-1.2px;line-height:1.25;color:#225b3c;margin:10px 0}.pax-result .note{font-size:10px;color:#6e8774}.pax-result .sum{grid-template-columns:1fr 1fr;border-top:1px solid #d6e4d8;margin-top:18px;padding-top:14px;gap:15px 10px}.pax-result .sum div{padding:0;background:none}.pax-result .sum b{font-size:14px;color:#355d40}.sum span{font-size:10px;line-height:1.5;margin-bottom:4px}.summary-card>.sum{grid-template-columns:1fr 1fr;gap:14px}.summary-card>.sum>div{background:none;padding:0}.summary-card>.sum b{font-size:15px}.summary-card>.sum>.big{border-top:1px solid var(--line);padding-top:14px}.summary-card>.sum>.big b{font-size:12px;line-height:1.9;white-space:pre-line;display:block;font-weight:500}.result-footer{display:flex;align-items:center;justify-content:center;gap:7px;color:#819086;font-size:10px}.panel-intro{margin:24px 0}.panel-intro h2{font-size:22px;margin:8px 0}.item{border-left:1px solid var(--line)}.item .ih{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:20px}.item .ih h2{font-size:16px}.item button.x{font-size:11px;border:0;background:#fbf0ee;min-height:30px;padding:5px 10px}.res{font-size:11px;padding:13px;line-height:1.9;background:#f4f7f4;margin-top:20px}.adds{gap:8px}.adds button.p{font-size:11px;color:var(--acc);background:white;border:1px dashed #abc4b0;padding:9px 12px}.bar button{font-size:12px}.bar{margin-bottom:16px}#t-client,#t-int{min-height:360px;background:#fafcf9;font-size:12px;line-height:1.9;padding:18px}.app-footer{display:flex;justify-content:space-between;gap:15px;margin-top:40px;border-top:1px solid var(--line);padding-top:20px;font-size:10px;color:#919b94}.skip{position:fixed;top:-100px;left:10px;z-index:100;background:white;padding:10px}.skip:focus{top:10px}[hidden]{display:none!important}button{transition:background .15s,box-shadow .15s}button:hover{box-shadow:0 2px 8px #244c2714}button.p:hover{filter:brightness(.96)}
+@media(min-width:1450px){.workspace-grid{grid-template-columns:minmax(0,1fr) 370px}.grid{gap:23px}.card{padding:28px}}
+@media(max-width:1150px){.sidebar{width:190px;padding:28px 14px}.app-main{margin-left:190px}.wrap{padding:28px 22px}.topbar{padding:0 22px}.workspace-grid{grid-template-columns:minmax(0,1fr) 300px;gap:18px}.card{padding:19px}h1{font-size:26px}.language label{display:none}.example-note{margin-left:0}.step-tabs button{font-size:10px;gap:5px}}
+@media(max-width:950px){.sidebar{width:76px;padding:25px 12px}.brand{font-size:0}.brand-icon{margin:0;width:42px;height:42px}.brand-dot,.brand>span:not(.brand-icon),.nav-label,.nav-button>span:last-child,.side-note,.side-footer{display:none}.sidebar nav{margin-top:38px}.nav-button{justify-content:center;padding:12px}.app-main{margin-left:76px}.workspace-grid{grid-template-columns:minmax(0,1fr) 290px}}
+@media(max-width:760px){.sidebar{display:none}.app-main{margin-left:0}.topbar{height:64px;padding:0 18px}.breadcrumb{font-size:10px;gap:8px}.wrap{padding:25px 16px}.workspace-grid{grid-template-columns:1fr}.results{position:static}.page-heading{align-items:flex-start}h1{font-size:25px}.eyebrow{font-size:8px}.page-heading button{font-size:11px;padding:8px 10px}.sub{font-size:12px;max-width:250px}.session-note{font-size:10px}.example-note{display:none}.step-tabs{position:sticky;top:0;background:var(--bg);z-index:10;padding-top:12px}.step-tabs button{font-size:11px}.grid{gap:18px 13px}.card{padding:20px}.panel-footer>span{max-width:140px}.summary-card>.sum>.big b{white-space:normal}.pax-result .sum{grid-template-columns:1fr 1fr}.app-footer{flex-direction:column;gap:4px}.language select{width:100px}.results .pax-price{font-size:36px}input,select,textarea{font-size:16px}.language select{font-size:12px}}
+@media(max-width:390px){.grid{grid-template-columns:1fr}.step-tabs button{font-size:10px}.step-num{width:19px;height:19px}.page-heading{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+
+.price-preview{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums;margin:8px 0 20px}.price-preview th,.price-preview td{padding:11px 5px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}.price-preview th:first-child{text-align:left;overflow-wrap:anywhere;min-width:65px}.price-preview thead th{font-size:10px;color:var(--mut);font-weight:500}.price-preview tbody th{font-weight:400}.price-preview tfoot{background:var(--soft);color:var(--acc);font-weight:600}.price-preview tfoot th,.price-preview tfoot td{border-bottom:0}.preview-scroll{overflow-x:auto}.summary-card .price-preview{font-size:10px}.summary-card .price-preview th,.summary-card .price-preview td{padding:10px 4px}.results{max-height:calc(100vh - 48px);overflow-y:auto;scrollbar-width:thin}.app-footer strong{font-weight:500;color:var(--ink)}
+@media(max-width:760px){.results{max-height:none;overflow:visible}.price-preview{font-size:12px}.summary-card .price-preview{font-size:12px}}
+
+.bi{display:inline-block;width:1em;height:1em;fill:currentColor;flex-shrink:0;vertical-align:-.125em}
+button>.bi{width:16px;height:16px;margin-right:7px;vertical-align:-3px}.nav-icon .bi{width:20px;height:20px}.brand-icon .bi{width:21px;height:21px}.item .ih h2>.bi{margin-right:9px;color:var(--acc)}.route-art>.bi{width:16px;height:16px}.route-line{flex:1;border-top:1px dashed #9db395}.nav-button .nav-icon{display:flex;align-items:center;justify-content:center}
+
+/* One Bootstrap chevron and consistent text clearance for every select. */
+select,.language select{
+ -webkit-appearance:none;
+ -moz-appearance:none;
+ appearance:none;
+ padding-right:40px;
+ background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22%2365736b%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M1.646%204.646a.5.5%200%200%201%20.708%200L8%2010.293l5.646-5.647a.5.5%200%200%201%20.708.708l-6%206a.5.5%200%200%201-.708%200l-6-6a.5.5%200%200%201%200-.708%22%2F%3E%3C%2Fsvg%3E");
+ background-repeat:no-repeat;
+ background-position:right 13px center;
+ background-size:14px 14px;
+ line-height:1.5;
+ cursor:pointer;
+ text-overflow:ellipsis;
+}
+.language select{width:124px;flex-shrink:0}
+select:disabled{cursor:not-allowed;opacity:.6}
+@media(forced-colors:active){select,.language select{appearance:auto;background-image:none;padding-right:12px}}
+
+.app-switch{display:inline-flex;align-items:center;gap:9px;color:var(--acc);text-decoration:none;padding:12px 15px;border:1px solid var(--line);border-radius:8px;background:white;margin-bottom:18px;font-size:13px}.app-switch:hover{background:var(--soft)}
+@media(max-width:950px){.sidebar .app-switch span{display:none}.sidebar .app-switch{padding:12px}}
+.proposal-form textarea{min-height:130px}#q-itinerary{min-height:300px}#q-notes{min-height:90px}#t-package{min-height:540px;font-size:13px;line-height:1.8}
+details.fold{border:1px solid var(--line);border-radius:9px;padding:14px 16px;margin:14px 0;background:var(--card)}details.fold>summary{cursor:pointer;font-weight:500;font-size:13px;color:var(--acc);list-style-position:inside}details.fold[open]>summary{margin-bottom:18px}details.fold>.card{border:0;padding:12px 0;box-shadow:none}.fold .sum{margin-top:12px}.compact-link{font-size:12px;color:var(--acc);text-decoration:none;display:inline-block;margin-bottom:16px}.primary-stage{font-size:11px;letter-spacing:1px;color:var(--mut);margin-bottom:15px}
+</style>
+</head>
+<body>
+<!-- Bootstrap Icons v1.13.1 · https://icons.getbootstrap.com/
+The MIT License (MIT)
+
+Copyright (c) 2019-2024 The Bootstrap Authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;overflow:hidden"><symbol class="bi bi-airplane" viewBox="0 0 16 16" id="bi-airplane"><path d="M6.428 1.151C6.708.591 7.213 0 8 0s1.292.592 1.572 1.151C9.861 1.73 10 2.431 10 3v3.691l5.17 2.585a1.5 1.5 0 0 1 .83 1.342V12a.5.5 0 0 1-.582.493l-5.507-.918-.375 2.253 1.318 1.318A.5.5 0 0 1 10.5 16h-5a.5.5 0 0 1-.354-.854l1.319-1.318-.376-2.253-5.507.918A.5.5 0 0 1 0 12v-1.382a1.5 1.5 0 0 1 .83-1.342L6 6.691V3c0-.568.14-1.271.428-1.849m.894.448C7.111 2.02 7 2.569 7 3v4a.5.5 0 0 1-.276.447l-5.448 2.724a.5.5 0 0 0-.276.447v.792l5.418-.903a.5.5 0 0 1 .575.41l.5 3a.5.5 0 0 1-.14.437L6.708 15h2.586l-.647-.646a.5.5 0 0 1-.14-.436l.5-3a.5.5 0 0 1 .576-.411L15 11.41v-.792a.5.5 0 0 0-.276-.447L9.276 7.447A.5.5 0 0 1 9 7V3c0-.432-.11-.979-.322-1.401C8.458 1.159 8.213 1 8 1s-.458.158-.678.599"/></symbol><symbol class="bi bi-people" viewBox="0 0 16 16" id="bi-people"><path d="M15 14s1 0 1-1-1-4-5-4-5 3-5 4 1 1 1 1zm-7.978-1L7 12.996c.001-.264.167-1.03.76-1.72C8.312 10.629 9.282 10 11 10c1.717 0 2.687.63 3.24 1.276.593.69.758 1.457.76 1.72l-.008.002-.014.002zM11 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4m3-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0M6.936 9.28a6 6 0 0 0-1.23-.247A7 7 0 0 0 5 9c-4 0-5 3-5 4q0 1 1 1h4.216A2.24 2.24 0 0 1 5 13c0-1.01.377-2.042 1.09-2.904.243-.294.526-.569.846-.816M4.92 10A5.5 5.5 0 0 0 4 13H1c0-.26.164-1.03.76-1.724.545-.636 1.492-1.256 3.16-1.275ZM1.5 5.5a3 3 0 1 1 6 0 3 3 0 0 1-6 0m3-2a2 2 0 1 0 0 4 2 2 0 0 0 0-4"/></symbol><symbol class="bi bi-calculator" viewBox="0 0 16 16" id="bi-calculator"><path d="M12 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zM4 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2z"/><path d="M4 2.5a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-7a.5.5 0 0 1-.5-.5zm0 4a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm3-6a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm3-6a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5z"/></symbol><symbol class="bi bi-file-earmark-text" viewBox="0 0 16 16" id="bi-file-earmark-text"><path d="M5.5 7a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1zM5 9.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5"/><path d="M9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.5zm0 1v2A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1z"/></symbol><symbol class="bi bi-building" viewBox="0 0 16 16" id="bi-building"><path d="M4 2.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm3 0a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm3.5-.5a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5zM4 5.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zM7.5 5a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5zm2.5.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zM4.5 8a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5zm2.5.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm3.5-.5a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5z"/><path d="M2 1a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1zm11 0H3v14h3v-2.5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 .5.5V15h3z"/></symbol><symbol class="bi bi-water" viewBox="0 0 16 16" id="bi-water"><path d="M.036 3.314a.5.5 0 0 1 .65-.278l1.757.703a1.5 1.5 0 0 0 1.114 0l1.014-.406a2.5 2.5 0 0 1 1.857 0l1.015.406a1.5 1.5 0 0 0 1.114 0l1.014-.406a2.5 2.5 0 0 1 1.857 0l1.015.406a1.5 1.5 0 0 0 1.114 0l1.757-.703a.5.5 0 1 1 .372.928l-1.758.703a2.5 2.5 0 0 1-1.857 0l-1.014-.406a1.5 1.5 0 0 0-1.114 0l-1.015.406a2.5 2.5 0 0 1-1.857 0l-1.014-.406a1.5 1.5 0 0 0-1.114 0l-1.015.406a2.5 2.5 0 0 1-1.857 0L.314 3.964a.5.5 0 0 1-.278-.65m0 3a.5.5 0 0 1 .65-.278l1.757.703a1.5 1.5 0 0 0 1.114 0l1.014-.406a2.5 2.5 0 0 1 1.857 0l1.015.406a1.5 1.5 0 0 0 1.114 0l1.014-.406a2.5 2.5 0 0 1 1.857 0l1.015.406a1.5 1.5 0 0 0 1.114 0l1.757-.703a.5.5 0 1 1 .372.928l-1.758.703a2.5 2.5 0 0 1-1.857 0l-1.014-.406a1.5 1.5 0 0 0-1.114 0l-1.015.406a2.5 2.5 0 0 1-1.857 0l-1.014-.406a1.5 1.5 0 0 0-1.114 0l-1.015.406a2.5 2.5 0 0 1-1.857 0L.314 6.964a.5.5 0 0 1-.278-.65m0 3a.5.5 0 0 1 .65-.278l1.757.703a1.5 1.5 0 0 0 1.114 0l1.014-.406a2.5 2.5 0 0 1 1.857 0l1.015.406a1.5 1.5 0 0 0 1.114 0l1.014-.406a2.5 2.5 0 0 1 1.857 0l1.015.406a1.5 1.5 0 0 0 1.114 0l1.757-.703a.5.5 0 1 1 .372.928l-1.758.703a2.5 2.5 0 0 1-1.857 0l-1.014-.406a1.5 1.5 0 0 0-1.114 0l-1.015.406a2.5 2.5 0 0 1-1.857 0l-1.014-.406a1.5 1.5 0 0 0-1.114 0l-1.015.406a2.5 2.5 0 0 1-1.857 0L.314 9.964a.5.5 0 0 1-.278-.65m0 3a.5.5 0 0 1 .65-.278l1.757.703a1.5 1.5 0 0 0 1.114 0l1.014-.406a2.5 2.5 0 0 1 1.857 0l1.015.406a1.5 1.5 0 0 0 1.114 0l1.014-.406a2.5 2.5 0 0 1 1.857 0l1.015.406a1.5 1.5 0 0 0 1.114 0l1.757-.703a.5.5 0 1 1 .372.928l-1.758.703a2.5 2.5 0 0 1-1.857 0l-1.014-.406a1.5 1.5 0 0 0-1.114 0l-1.015.406a2.5 2.5 0 0 1-1.857 0l-1.014-.406a1.5 1.5 0 0 0-1.114 0l-1.015.406a2.5 2.5 0 0 1-1.857 0l-1.757-.703a.5.5 0 0 1-.278-.65"/></symbol><symbol class="bi bi-bus-front" viewBox="0 0 16 16" id="bi-bus-front"><path d="M5 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0m8 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0m-6-1a1 1 0 1 0 0 2h2a1 1 0 1 0 0-2zm1-6c-1.876 0-3.426.109-4.552.226A.5.5 0 0 0 3 4.723v3.554a.5.5 0 0 0 .448.497C4.574 8.891 6.124 9 8 9s3.426-.109 4.552-.226A.5.5 0 0 0 13 8.277V4.723a.5.5 0 0 0-.448-.497A44 44 0 0 0 8 4m0-1c-1.837 0-3.353.107-4.448.22a.5.5 0 1 1-.104-.994A44 44 0 0 1 8 2c1.876 0 3.426.109 4.552.226a.5.5 0 1 1-.104.994A43 43 0 0 0 8 3"/><path d="M15 8a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1V2.64c0-1.188-.845-2.232-2.064-2.372A44 44 0 0 0 8 0C5.9 0 4.208.136 3.064.268 1.845.408 1 1.452 1 2.64V4a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1v3.5c0 .818.393 1.544 1 2v2a.5.5 0 0 0 .5.5h2a.5.5 0 0 0 .5-.5V14h6v1.5a.5.5 0 0 0 .5.5h2a.5.5 0 0 0 .5-.5v-2c.607-.456 1-1.182 1-2zM8 1c2.056 0 3.71.134 4.822.261.676.078 1.178.66 1.178 1.379v8.86a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5V2.64c0-.72.502-1.301 1.178-1.379A43 43 0 0 1 8 1"/></symbol><symbol class="bi bi-cup-hot" viewBox="0 0 16 16" id="bi-cup-hot"><path fill-rule="evenodd" d="M.5 6a.5.5 0 0 0-.488.608l1.652 7.434A2.5 2.5 0 0 0 4.104 16h5.792a2.5 2.5 0 0 0 2.44-1.958l.131-.59a3 3 0 0 0 1.3-5.854l.221-.99A.5.5 0 0 0 13.5 6zM13 12.5a2 2 0 0 1-.316-.025l.867-3.898A2.001 2.001 0 0 1 13 12.5M2.64 13.825 1.123 7h11.754l-1.517 6.825A1.5 1.5 0 0 1 9.896 15H4.104a1.5 1.5 0 0 1-1.464-1.175"/><path d="m4.4.8-.003.004-.014.019a4 4 0 0 0-.204.31 2 2 0 0 0-.141.267c-.026.06-.034.092-.037.103v.004a.6.6 0 0 0 .091.248c.075.133.178.272.308.445l.01.012c.118.158.26.347.37.543.112.2.22.455.22.745 0 .188-.065.368-.119.494a3 3 0 0 1-.202.388 5 5 0 0 1-.253.382l-.018.025-.005.008-.002.002A.5.5 0 0 1 3.6 4.2l.003-.004.014-.019a4 4 0 0 0 .204-.31 2 2 0 0 0 .141-.267c.026-.06.034-.092.037-.103a.6.6 0 0 0-.09-.252A4 4 0 0 0 3.6 2.8l-.01-.012a5 5 0 0 1-.37-.543A1.53 1.53 0 0 1 3 1.5c0-.188.065-.368.119-.494.059-.138.134-.274.202-.388a6 6 0 0 1 .253-.382l.025-.035A.5.5 0 0 1 4.4.8m3 0-.003.004-.014.019a4 4 0 0 0-.204.31 2 2 0 0 0-.141.267c-.026.06-.034.092-.037.103v.004a.6.6 0 0 0 .091.248c.075.133.178.272.308.445l.01.012c.118.158.26.347.37.543.112.2.22.455.22.745 0 .188-.065.368-.119.494a3 3 0 0 1-.202.388 5 5 0 0 1-.253.382l-.018.025-.005.008-.002.002A.5.5 0 0 1 6.6 4.2l.003-.004.014-.019a4 4 0 0 0 .204-.31 2 2 0 0 0 .141-.267c.026-.06.034-.092.037-.103a.6.6 0 0 0-.09-.252A4 4 0 0 0 6.6 2.8l-.01-.012a5 5 0 0 1-.37-.543A1.53 1.53 0 0 1 6 1.5c0-.188.065-.368.119-.494.059-.138.134-.274.202-.388a6 6 0 0 1 .253-.382l.025-.035A.5.5 0 0 1 7.4.8m3 0-.003.004-.014.019a4 4 0 0 0-.204.31 2 2 0 0 0-.141.267c-.026.06-.034.092-.037.103v.004a.6.6 0 0 0 .091.248c.075.133.178.272.308.445l.01.012c.118.158.26.347.37.543.112.2.22.455.22.745 0 .188-.065.368-.119.494a3 3 0 0 1-.202.388 5 5 0 0 1-.252.382l-.019.025-.005.008-.002.002A.5.5 0 0 1 9.6 4.2l.003-.004.014-.019a4 4 0 0 0 .204-.31 2 2 0 0 0 .141-.267c.026-.06.034-.092.037-.103a.6.6 0 0 0-.09-.252A4 4 0 0 0 9.6 2.8l-.01-.012a5 5 0 0 1-.37-.543A1.53 1.53 0 0 1 9 1.5c0-.188.065-.368.119-.494.059-.138.134-.274.202-.388a6 6 0 0 1 .253-.382l.025-.035A.5.5 0 0 1 10.4.8"/></symbol><symbol class="bi bi-plus-circle" viewBox="0 0 16 16" id="bi-plus-circle"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/></symbol><symbol class="bi bi-trash" viewBox="0 0 16 16" id="bi-trash"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/><path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/></symbol><symbol class="bi bi-clipboard" viewBox="0 0 16 16" id="bi-clipboard"><path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1z"/><path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0z"/></symbol><symbol class="bi bi-check2" viewBox="0 0 16 16" id="bi-check2"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0"/></symbol><symbol class="bi bi-arrow-right" viewBox="0 0 16 16" id="bi-arrow-right"><path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8"/></symbol><symbol class="bi bi-arrow-left" viewBox="0 0 16 16" id="bi-arrow-left"><path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"/></symbol><symbol class="bi bi-magic" viewBox="0 0 16 16" id="bi-magic"><path d="M9.5 2.672a.5.5 0 1 0 1 0V.843a.5.5 0 0 0-1 0zm4.5.035A.5.5 0 0 0 13.293 2L12 3.293a.5.5 0 1 0 .707.707zM7.293 4A.5.5 0 1 0 8 3.293L6.707 2A.5.5 0 0 0 6 2.707zm-.621 2.5a.5.5 0 1 0 0-1H4.843a.5.5 0 1 0 0 1zm8.485 0a.5.5 0 1 0 0-1h-1.829a.5.5 0 0 0 0 1zM13.293 10A.5.5 0 1 0 14 9.293L12.707 8a.5.5 0 1 0-.707.707zM9.5 11.157a.5.5 0 0 0 1 0V9.328a.5.5 0 0 0-1 0zm1.854-5.097a.5.5 0 0 0 0-.706l-.708-.708a.5.5 0 0 0-.707 0L8.646 5.94a.5.5 0 0 0 0 .707l.708.708a.5.5 0 0 0 .707 0l1.293-1.293Zm-3 3a.5.5 0 0 0 0-.706l-.708-.708a.5.5 0 0 0-.707 0L.646 13.94a.5.5 0 0 0 0 .707l.708.708a.5.5 0 0 0 .707 0z"/></symbol><symbol class="bi bi-geo-alt" viewBox="0 0 16 16" id="bi-geo-alt"><path d="M12.166 8.94c-.524 1.062-1.234 2.12-1.96 3.07A32 32 0 0 1 8 14.58a32 32 0 0 1-2.206-2.57c-.726-.95-1.436-2.008-1.96-3.07C3.304 7.867 3 6.862 3 6a5 5 0 0 1 10 0c0 .862-.305 1.867-.834 2.94M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10"/><path d="M8 8a2 2 0 1 1 0-4 2 2 0 0 1 0 4m0 1a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/></symbol></svg>
+
+<a class="skip" href="#workspace" data-ui>Lewati ke kalkulator</a>
+<aside class="sidebar">
+<a href="#" class="brand" aria-label="TravelDesk"><span class="brand-icon"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#bi-airplane"></use></svg></span>Travel<span>Desk</span><span class="brand-dot">.</span></a>
+<div class="nav-label" data-ui>RUANG KERJA</div>
+<nav aria-label="Workspace">
+<button class="nav-button active" data-panel="client" aria-current="page"><span class="nav-icon" aria-hidden="true"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#bi-people"></use></svg></span><span data-ui>Pelanggan & paket</span></button>
+<button class="nav-button" data-panel="costs"><span class="nav-icon" aria-hidden="true"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#bi-calculator"></use></svg></span><span data-ui>Komponen biaya</span></button>
+<button class="nav-button" data-panel="quote"><span class="nav-icon" aria-hidden="true"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#bi-file-earmark-text"></use></svg></span><span data-ui>Penawaran</span></button>
+<a class="app-switch" href="transportasi-rental.html" target="_blank" rel="noopener" aria-label="Transportasi / Rental mobil"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#bi-bus-front"></use></svg><span data-ui>Transportasi / Rental mobil</span></a></nav>
+<div class="side-note"><span class="mini-mark">IDR · SGD · MYR</span><h3 data-ui>Dari rencana ke penawaran.</h3><p data-ui>Semua detail perjalanan, satu tempat kerja.</p><div class="route-art" aria-hidden="true"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#bi-geo-alt"></use></svg><span class="route-line"></span><svg class="bi" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#bi-airplane"></use></svg></div></div>
+<div class="side-footer"><span class="avatar">TD</span><div><strong>TravelDesk</strong><small>by hardika.pinanta</small></div></div>
+</aside>
+<div class="app-main">
+<header class="topbar"><div class="breadcrumb"><span>Workspace</span><span>/</span><strong data-ui>Kalkulator paket</strong></div><div class="language"><label for="g-lang">Bahasa / Language</label><select id="g-lang"><option value="id">Indonesia</option><option value="en">English</option></select></div></header>
+<main class="wrap" id="workspace"><a class="compact-link" href="index.html" target="_blank" rel="noopener" data-ui>Kembali ke pilihan layanan</a>
+<div class="page-heading"><div><div class="eyebrow" data-ui>TRAVEL PLANNING, SIMPLIFIED</div><h1>Kalkulator Paket Travel</h1><p class="sub" data-ui>Rancang perjalanan. Hitung harga. Siapkan penawaran.</p></div><button id="example" type="button"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#bi-magic"></use></svg><span data-ui>Isi contoh</span></button></div>
+<div class="session-note"><span class="status-dot"></span><span data-ui>Sesi sementara · Salin penawaran sebelum menutup halaman.</span><span class="example-note" data-ui>Isi contoh menggunakan data fiktif dan mengganti isian.</span></div>
+<div class="workspace-grid"><div class="editor">
+<a class="app-switch" href="transportasi-rental.html" target="_blank" rel="noopener"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#bi-bus-front"></use></svg><span data-ui>Transportasi / Rental mobil</span></a><div class="step-tabs" aria-label="Calculator sections"><button class="active" data-panel="client" aria-current="page"><span class="step-num">1</span><span data-ui>Detail perjalanan</span></button><button data-panel="costs"><span class="step-num">2</span><span data-ui>Biaya paket</span></button><button data-panel="quote"><span class="step-num">3</span><span data-ui>Penawaran</span></button></div>
+<section id="panel-client" class="app-panel"><div class="card">
+<div class="section-label" data-ui>01 / PELANGGAN</div><h2>Data pelanggan & perjalanan</h2>
+
+<div class="grid">
+<div><label for="g-client">Nama pelanggan</label><input id="g-client" placeholder="Contoh: Sarah Tan"></div>
+<div><label for="g-origin">Asal pelanggan (kota / negara)</label><input id="g-origin" placeholder="Contoh: Singapore"></div>
+<div><label for="g-preparer">Nama penghitung / pembuat penawaran</label><input id="g-preparer" placeholder="Contoh: Andi"></div>
+<div><label for="g-arrival">Tanggal kedatangan</label><input id="g-arrival" type="date"></div>
+<div><label for="g-days">Jumlah hari perjalanan</label><input id="g-days" type="number" min="1" step="1" value="2"></div>
+<div><label for="g-departure">Tanggal kepulangan (otomatis)</label><input id="g-departure" type="date" readonly></div>
+<div style="grid-column:1/-1"><label for="g-plan">Rencana perjalanan / permintaan pelanggan</label><textarea id="g-plan" style="min-height:80px" placeholder="Contoh: Hari 1 city tour Batam; hari 2 belanja dan antar ke terminal ferry."></textarea></div>
+</div></div><div class="card"><div class="section-label" data-ui>02 / HARGA PAKET</div><h2>Pengaturan umum</h2>
+<div class="grid">
+<div><label for="g-name">Nama paket</label><input id="g-name" type="text" placeholder="Contoh: Paket 2D1N Batam"></div>
+<div><label for="g-pax">Jumlah pax (untuk harga per pax)</label><input id="g-pax" type="number" min="1" value="1"></div>
+<div><label for="g-currency">Mata uang penawaran</label><select id="g-currency"><option>IDR</option><option selected>SGD</option><option>MYR</option></select></div>
+</div><div class="grid"><div><label for="g-myr">Kurs 1 MYR = Rp</label><input id="g-myr" type="number" min="0.01" step="any" value="3200"></div>
+<div><label for="g-kurs">Kurs 1 SGD = Rp</label><input id="g-kurs" type="number" min="0.01" step="any" value="14184"></div>
+<div><label for="g-mkn">Markup dari modal (1 sampai 100%)</label>
+<div class="mk"><input id="g-mk" type="range" min="1" max="100" value="15" aria-label="Markup persen"><input id="g-mkn" type="number" min="1" max="100" value="15"></div></div>
+<div class="chk"><input id="g-round" type="checkbox" checked><label for="g-round">Bulatkan harga satuan ke atas (mata uang penawaran)</label></div>
+</div>
+</div>
+
+<div class="panel-footer"><span data-ui>Selanjutnya: tambahkan biaya perjalanan</span><button class="p" data-panel="costs"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#bi-arrow-right"></use></svg><span data-ui>Lanjut ke biaya</span></button></div></section>
+<section id="panel-costs" class="app-panel" hidden><div class="panel-intro"><div class="section-label" data-ui>03 / KOMPONEN BIAYA</div><h2 data-ui>Susun paket perjalanan</h2><p class="note" data-ui>Tambahkan layanan dan tentukan modal untuk setiap item.</p></div><p class="note">Kurs diisi manual. Nilai awal hanya contoh, bukan kurs terkini. Semua modal item diinput dalam IDR.</p><div id="items"></div>
+<div class="adds">
+<button class="p" data-add="hotel"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#bi-building"></use></svg><span data-ui>+ Hotel</span></button>
+<button class="p" data-add="ferry"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#bi-water"></use></svg><span data-ui>+ Ferry</span></button>
+<button class="p" data-add="van"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#bi-bus-front"></use></svg><span data-ui>+ Van atau mobil</span></button>
+<button class="p" data-add="meal"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#bi-cup-hot"></use></svg><span data-ui>+ Paket makan</span></button>
+<button class="p" data-add="other"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#bi-plus-circle"></use></svg><span data-ui>+ Biaya lain</span></button>
+</div>
+
+<div class="panel-footer"><button data-panel="client"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#bi-arrow-left"></use></svg><span data-ui>Detail perjalanan</span></button><button class="p" data-panel="quote"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#bi-arrow-right"></use></svg><span data-ui>Lihat penawaran</span></button></div></section>
+<section id="panel-quote" class="app-panel" hidden><div class="panel-intro"><div class="section-label" data-ui>04 / PENAWARAN</div><h2 data-ui>Siap dibagikan ke pelanggan</h2><p class="note" data-ui>Salin penawaran pelanggan atau lihat rincian internal Anda.</p></div><div class="card proposal-form"><div class="section-label">CLIENT PROPOSAL</div><h2>Form penawaran paket</h2><div class="grid">
+<div><label for="q-client">Nama pelanggan</label><input id="q-client" type="text" placeholder="Contoh: Sarah Tan"></div>
+<div><label for="q-name">Nama paket</label><input id="q-name" type="text" placeholder="BATAM 3D2N GROUP TOUR PACKAGE"></div>
+<div class="big"><label for="q-period">Periode / subjudul perjalanan</label><input id="q-period" type="text" placeholder="March Travel Plan"></div>
+<div class="big"><label for="q-inclusions">Fasilitas termasuk (satu per baris, kosong = otomatis dari item)</label><textarea id="q-inclusions" placeholder="2-Way Ferry Ticket: Singapore – Batam – Singapore&#10;Accommodation: 2 Nights at Aston Nagoya City Hotel (4 Rooms – Triple Sharing)&#10;Private Transport: 3 Days Toyota Hiace Commuter (14-Seater, incl. Driver, Fuel &amp; Parking)"></textarea></div>
+<div class="big"><div class="bar"><label for="q-itinerary">Itinerary harian</label><button id="itinerary-example" type="button">Isi contoh itinerary 3D2N</button></div><textarea id="q-itinerary" placeholder="Day 1: Arrival &amp; Batam City Tour&#10;• Pick-up at Batam Ferry Terminal&#10;• Hotel check-in"></textarea></div>
+<div class="big"><label for="q-notes">Catatan / pengecualian</label><textarea id="q-notes" placeholder="Meals, spa, and personal expenses are excluded unless requested."></textarea></div>
+<div class="big"><label for="q-closing">Kalimat penutup (kosong = otomatis)</label><input id="q-closing" type="text" placeholder="Let us know if you would like to proceed with the booking!"></div>
+</div><p class="note">Nama klien dan paket tersambung dengan detail perjalanan. Harga mengikuti kalkulator. Teks yang Anda tulis tidak diterjemahkan otomatis. Contoh itinerary hanya mengganti teks itinerary.</p></div>
+<div class="card"><div class="bar"><h2>Penawaran siap kirim</h2><button class="p" data-copy="t-package"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#bi-clipboard"></use></svg><span data-ui>Salin</span></button></div><textarea id="t-package" readonly aria-label="Package proposal"></textarea><p class="note">Siap disalin ke WhatsApp. Tanpa modal dan profit; harga per pax ditampilkan dengan pembulatan sesuai mata uang.</p></div><div class="card"><h2>Preview harga jual</h2><div id="preview-quote"></div><p class="note">Harga per pax mengikuti jumlah peserta paket, bukan jumlah kamar atau tiket.</p></div><div class="card">
+<div class="bar"><h2>Teks penawaran untuk klien</h2><button class="p" data-copy="t-client"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#bi-clipboard"></use></svg><span data-ui>Salin</span></button></div>
+<textarea id="t-client" readonly></textarea>
+<div class="note">Tanpa harga modal dan profit.</div>
+</div>
+
+<div class="card">
+<div class="bar"><h2>Rekap internal</h2><button class="p" data-copy="t-int"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#bi-clipboard"></use></svg><span data-ui>Salin</span></button></div>
+<textarea id="t-int" readonly></textarea>
+</div>
+<button data-panel="costs"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#bi-arrow-left"></use></svg><span data-ui>Edit biaya paket</span></button></section>
+</div><aside class="results" aria-label="Calculation results"><div class="card summary-card">
+<div class="section-label" data-ui>ESTIMASI LANGSUNG</div><h2>Hasil harga per pax</h2>
+<div class="pax-result card" aria-live="polite" aria-atomic="true">
+<label>Harga jual untuk 1 orang</label><b class="pax-price" id="pax-main">—</b>
+<div id="pax-formula" class="note"></div>
+<div class="sum">
+<div><span>Jumlah peserta</span><b id="pax-count">—</b></div>
+<div><span>Total harga paket</span><b id="pax-total">—</b></div>
+<div><span>Modal per pax (internal)</span><b id="pax-cost">—</b></div>
+<div><span>Profit per pax (internal)</span><b id="pax-profit">—</b></div>
+</div>
+<p class="note">Harga per pax dihitung dari total harga jual dibagi jumlah peserta. Angka tampilan dibulatkan; total paket tetap menjadi acuan.</p>
+</div>
+<h2>Preview harga jual</h2><div id="preview-live"></div><p class="note">Harga per pax mengikuti jumlah peserta paket, bukan jumlah kamar atau tiket.</p>
+<h2>Ringkasan</h2>
+<div class="sum">
+<div><span>Total modal</span><b id="s-cost">Rp0</b></div>
+<div><span>Total harga jual</span><b id="s-sgd">S$0</b></div>
+<div class="big"><span>Total dalam IDR / SGD / MYR</span><b id="s-idr">Rp0</b></div>
+<div><span>Profit</span><b id="s-profit">Rp0</b></div>
+<div><span>Margin dari harga jual</span><b id="s-margin">0%</b></div>
+<div class="big"><span>Harga jual per pax — IDR / SGD / MYR</span><b id="s-pp">S$0</b></div>
+</div>
+<div id="status"></div>
+</div>
+
+<div class="result-footer"><span class="status-dot"></span><span data-ui>Dihitung otomatis saat Anda mengisi</span></div></aside></div>
+<footer class="app-footer"><span>TravelDesk — by <strong>hardika.pinanta</strong> · Developer</span><span data-ui>Data hanya tersedia selama sesi ini.</span></footer>
+</main></div>
+<script>
+var BLN=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+var T={
+hotel:{label:"Hotel",f:[["name","Nama hotel","text"],["detail","Tipe kamar","text"],["loc","Lokasi","text"],["d1","Check-in","date"],["d2","Check-out","date"],["modal","Modal per kamar per malam (Rp)","num"],["q1","Jumlah kamar","num"],["q2","Jumlah malam","num"],["tax","Pajak","tax"],["coop","Kerja sama","coop"]],u:["kamar","malam"]},
+ferry:{label:"Ferry",f:[["name","Operator ferry","text"],["trip","Jenis perjalanan","trip"],["originCountry","Negara keberangkatan","country"],["originPort","Pelabuhan keberangkatan","text"],["destinationCountry","Negara tujuan","country"],["destinationPort","Pelabuhan tujuan","text"],["detail","Catatan rute / perjalanan pulang","text"],["d1","Tanggal berangkat","date"],["d2","Tanggal pulang","date"],["modal","Modal per pax (Rp)","num"],["q1","Jumlah pax","num"],["tax","Pajak","tax"],["coop","Kerja sama","coop"]],u:["pax",""]},
+van:{label:"Van atau mobil",f:[["name","Tipe kendaraan","text"],["detail","Rute atau keperluan","text"],["own","Kendaraan","own"],["d1","Tanggal mulai","date"],["d2","Tanggal selesai","date"],["modal","Modal per unit per hari (Rp)","num"],["q1","Jumlah unit","num"],["q2","Jumlah hari","num"],["tax","Pajak","tax"]],u:["unit","hari"]},
+meal:{label:"Paket makan",f:[["name","Restoran / penyedia makan","text"],["detail","Menu / jenis makan","text"],["d1","Tanggal makan","date"],["modal","Modal per pax per makan (Rp)","num"],["q1","Jumlah pax","num"],["q2","Jumlah kali makan","num"],["tax","Pajak","tax"]],u:["pax","kali makan"]},
+other:{label:"Biaya lain",f:[["name","Nama biaya","text"],["detail","Keterangan","text"],["modal","Modal per satuan (Rp)","num"],["q1","Jumlah","num"],["tax","Pajak","tax"]],u:["",""]}
+};
+var items=[];
+var $=function(s){return document.querySelector(s)};
+var lang='id';
+var translations={
+'Pengaturan lanjutan':'Advanced settings','Rincian harga & rekap internal':'Price breakdown & internal recap','Sesuaikan teks penawaran':'Customize proposal text','Kembali ke pilihan layanan':'Back to service selection',
+'Form penawaran paket':'Package proposal form','Periode / subjudul perjalanan':'Travel period / subtitle','Fasilitas termasuk (satu per baris, kosong = otomatis dari item)':'Package inclusions (one per line, blank = automatic from items)','Itinerary harian':'Daily itinerary','Isi contoh itinerary 3D2N':'Fill 3D2N itinerary example','Catatan / pengecualian':'Notes / exclusions','Kalimat penutup (kosong = otomatis)':'Closing message (blank = automatic)','Penawaran siap kirim':'Ready-to-send proposal',
+'Nama klien dan paket tersambung dengan detail perjalanan. Harga mengikuti kalkulator. Teks yang Anda tulis tidak diterjemahkan otomatis. Contoh itinerary hanya mengganti teks itinerary.':'Client and package names are linked to trip details. Prices follow the calculator. Your text is not automatically translated. The itinerary example replaces itinerary text only.',
+'Siap disalin ke WhatsApp. Tanpa modal dan profit; harga per pax ditampilkan dengan pembulatan sesuai mata uang.':'Ready to copy to WhatsApp. Excludes cost and profit; per-pax prices are rounded for the selected currency.',
+'HARGA PAKET':'PACKAGE RATE','FASILITAS TERMASUK':'PACKAGE INCLUSIONS','RENCANA PERJALANAN':'SUGGESTED ITINERARY','Klien':'Client','Total untuk':'Total for','Catatan':'Note','Silakan hubungi kami jika ingin melanjutkan pemesanan!':'Let us know if you would like to proceed with the booking!',
+
+'Negara keberangkatan':'Departure country','Pelabuhan keberangkatan':'Departure port','Negara tujuan':'Destination country','Pelabuhan tujuan':'Destination port','Catatan rute / perjalanan pulang':'Route / return journey notes','Pilih negara':'Select country','Rute keberangkatan':'Outbound route',
+
+'Transportasi / Rental mobil':'Transport / Car rental',
+'Jenis perjalanan':'Trip type','1 way — Sekali jalan':'1 way — One-way','2 ways — Pulang-pergi':'2 ways — Round-trip','Modal per pax — sekali jalan (Rp)':'Cost per pax — one-way (IDR)','Modal per pax — pulang-pergi (Rp)':'Cost per pax — round-trip (IDR)',
+'Isi harga tiket sesuai jenis perjalanan yang dipilih. Untuk 2 ways, masukkan total tiket pergi + pulang per pax; harga tidak dikalikan 2 otomatis.':'Enter the ticket price for the selected trip type. For 2 ways, enter the combined outbound + return ticket cost per pax; the price is not automatically doubled.',
+
+'+ Paket makan':'+ Meal package','Paket makan':'Meal package','Restoran / penyedia makan':'Restaurant / meal provider','Menu / jenis makan':'Menu / meal type','Tanggal makan':'Meal date','Modal per pax per makan (Rp)':'Cost per pax per meal (IDR)','Jumlah kali makan':'Number of meals','kali makan':'meals','Preview harga jual':'Selling price preview','Komponen':'Component','Total semua':'Grand total','Harga per pax mengikuti jumlah peserta paket, bukan jumlah kamar atau tiket.':'Price per pax uses the package guest count, not the number of rooms or tickets.','Belum ada komponen biaya.':'No cost components yet.','Rincian per item':'Item breakdown','Harga jual / pax':'Selling price / pax',
+
+'Lewati ke kalkulator':'Skip to calculator','RUANG KERJA':'WORKSPACE','Pelanggan & paket':'Customer & package','Komponen biaya':'Cost components','Penawaran':'Quotation','Dari rencana ke penawaran.':'From plans to proposals.','Semua detail perjalanan, satu tempat kerja.':'Every travel detail, one workspace.','Asisten paket perjalanan':'Travel package assistant','Kalkulator paket':'Package calculator','Rancang perjalanan. Hitung harga. Siapkan penawaran.':'Plan the trip. Calculate the price. Prepare the quote.','Sesi sementara · Salin penawaran sebelum menutup halaman.':'Temporary session · Copy your quote before closing this page.','Isi contoh menggunakan data fiktif dan mengganti isian.':'Fill example uses fictional data and replaces your entries.','Detail perjalanan':'Trip details','Biaya paket':'Package costs','01 / PELANGGAN':'01 / CUSTOMER','02 / HARGA PAKET':'02 / PACKAGE PRICING','03 / KOMPONEN BIAYA':'03 / COST COMPONENTS','04 / PENAWARAN':'04 / QUOTATION','ESTIMASI LANGSUNG':'LIVE ESTIMATE','Selanjutnya: tambahkan biaya perjalanan':'Next: add your travel costs','Lanjut ke biaya':'Continue to costs','Susun paket perjalanan':'Build your travel package','Tambahkan layanan dan tentukan modal untuk setiap item.':'Add services and enter the cost of each item.','Detail perjalanan':'Trip details','Lihat penawaran':'View quotation','Siap dibagikan ke pelanggan':'Ready to share with your customer','Salin penawaran pelanggan atau lihat rincian internal Anda.':'Copy the customer quote or review your internal breakdown.','Edit biaya paket':'Edit package costs','Dihitung otomatis saat Anda mengisi':'Calculated automatically as you type','Data hanya tersedia selama sesi ini.':'Data is available only for this session.',
+
+'Hasil harga per pax':'Price per pax result','Harga jual untuk 1 orang':'Selling price for 1 person','Jumlah peserta':'Number of guests','Total harga paket':'Total package price','Modal per pax (internal)':'Cost per pax (internal)','Profit per pax (internal)':'Profit per pax (internal)',
+'Harga per pax dihitung dari total harga jual dibagi jumlah peserta. Angka tampilan dibulatkan; total paket tetap menjadi acuan.':'Price per pax is the total selling price divided by the number of guests. Displayed amounts are rounded; the package total is authoritative.',
+
+'Kalkulator Paket Travel':'Travel Package Calculator',
+'Isi harga modal, tentukan markup, lalu salin hasilnya. Tidak ada data yang disimpan; halaman yang dimuat ulang akan kosong kembali.':'Enter costs, set markup, then copy the quote. Data is not saved; reloading resets the form.',
+'Data pelanggan & perjalanan':'Customer & travel details','Isi contoh':'Fill example',
+'Contoh menggunakan data fiktif. Tombol isi contoh mengganti isian saat ini.':'The example uses fictional data. Fill example replaces the current entries.',
+'Nama pelanggan':'Customer name','Asal pelanggan (kota / negara)':'Customer origin (city / country)',
+'Nama penghitung / pembuat penawaran':'Calculated / prepared by','Tanggal kedatangan':'Arrival date','Jumlah hari perjalanan':'Trip duration (days)','Tanggal kepulangan (otomatis)':'Departure date (automatic)',
+'Rencana perjalanan / permintaan pelanggan':'Itinerary / customer requests','Pengaturan umum':'General settings','Nama paket':'Package name',
+'Jumlah pax (untuk harga per pax)':'Number of guests (for price per pax)','Mata uang penawaran':'Quote currency','Kurs 1 MYR = Rp':'Exchange rate: 1 MYR = IDR','Kurs 1 SGD = Rp':'Exchange rate: 1 SGD = IDR',
+'Markup dari modal (1 sampai 100%)':'Markup on cost (1 to 100%)','Bulatkan harga satuan ke atas (mata uang penawaran)':'Round unit price up (quote currency)',
+'Kurs diisi manual. Nilai awal hanya contoh, bukan kurs terkini. Semua modal item diinput dalam IDR.':'Enter exchange rates manually. Initial values are examples, not live rates. Enter all item costs in IDR.',
+'+ Hotel':'+ Hotel','+ Ferry':'+ Ferry','+ Van atau mobil':'+ Van or car','+ Biaya lain':'+ Other cost',
+'Ringkasan':'Summary','Total modal':'Total cost','Total harga jual':'Total selling price','Total dalam IDR / SGD / MYR':'Total in IDR / SGD / MYR','Margin dari harga jual':'Margin on selling price','Harga jual per pax — IDR / SGD / MYR':'Price per pax — IDR / SGD / MYR',
+'Teks penawaran untuk klien':'Customer quotation','Salin':'Copy','Tanpa harga modal dan profit.':'Excludes costs and profit.','Rekap internal':'Internal breakdown',
+'Nama hotel':'Hotel name','Tipe kamar':'Room type','Lokasi':'Location','Modal per kamar per malam (Rp)':'Cost per room per night (IDR)','Jumlah kamar':'Rooms','Jumlah malam':'Nights',
+'Pajak':'Tax','Kerja sama':'Partnership','Operator ferry':'Ferry operator','Rute':'Route','Tanggal berangkat':'Departure date','Tanggal pulang':'Return date','Modal per pax (Rp)':'Cost per pax (IDR)','Jumlah pax':'Guests',
+'Van atau mobil':'Van or car','Tipe kendaraan':'Vehicle type','Rute atau keperluan':'Route or purpose','Kendaraan':'Vehicle','Tanggal mulai':'Start date','Tanggal selesai':'End date','Modal per unit per hari (Rp)':'Cost per unit per day (IDR)','Jumlah unit':'Units','Jumlah hari':'Days',
+'Biaya lain':'Other cost','Nama biaya':'Cost name','Keterangan':'Description','Modal per satuan (Rp)':'Cost per unit (IDR)','Jumlah':'Quantity',
+'Sudah termasuk':'Included','Belum termasuk':'Excluded','Pajak dan service (%)':'Tax and service (%)','Tidak ada':'None','Ada kerja sama':'Partner','Sewa vendor':'Vendor rental','Milik sendiri':'Owned',
+'Hapus':'Remove','Markup khusus item (%, kosong = umum)':'Item markup (%, blank = general)',
+'kamar':'rooms','malam':'nights','hari':'days','Modal':'Cost','Harga jual satuan':'Selling price per unit','Subtotal jual':'Selling subtotal','(belum diisi)':'(not entered)','Tanggal':'Date','s/d':'to','Jual':'Selling price',
+'PENAWARAN':'QUOTATION','Paket':'Package','Asal pelanggan':'Customer origin','Tanggal kepulangan':'Departure date','Rencana perjalanan':'Itinerary','Per pax':'Per pax','Harga sudah termasuk pajak.':'Prices include tax.','Kurs':'Exchange rates',
+'Tambahkan hotel, ferry, van, atau biaya lain untuk mulai menghitung.':'Add a hotel, ferry, vehicle or other cost to start.',
+'Periksa isian: kurs harus lebih dari 0; pax dan hari harus bilangan bulat minimal 1; biaya dan jumlah tidak boleh negatif; markup 1–100%.':'Check inputs: exchange rates must be positive; guests and days must be whole numbers of at least 1; costs and quantities cannot be negative; markup must be 1–100%.',
+'Tanggal selesai item harus setelah tanggal mulai untuk hotel, atau sama / setelahnya untuk item lain.':'Hotel checkout must be after check-in; other end dates must be on or after their start dates.',
+'Rugi: harga jual di bawah modal.':'Loss: selling price is below cost.','Tersalin':'Copied','Tekan Ctrl+C':'Press Ctrl+C',
+'Contoh: Sarah Tan':'Example: Sarah Tan','Contoh: Singapore':'Example: Singapore','Contoh: Andi':'Example: Andi','Contoh: Paket 2D1N Batam':'Example: Batam 2D1N Package',
+'Contoh: Hari 1 city tour Batam; hari 2 belanja dan antar ke terminal ferry.':'Example: Day 1 Batam city tour; day 2 shopping and ferry terminal transfer.'
+};
+function icon(name){return '<svg class="bi" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#bi-'+name+'"></use></svg>';}
+var itemIcons={hotel:'building',ferry:'water',van:'bus-front',meal:'cup-hot',other:'plus-circle'};
+function tr(s){return lang==='en'?(translations[s]||s):s;}
+var staticTexts=[];
+document.querySelectorAll('h1,h2,label,.sub,.note,button,option,.sum span,[data-ui]').forEach(function(el){if(!el.children.length)staticTexts.push([el,el.textContent]);});
+var placeholders=Array.from(document.querySelectorAll('[placeholder]')).map(function(el){return [el,el.placeholder];});
+function setLanguage(){lang=$('#g-lang').value;document.documentElement.lang=lang;document.title='TravelDesk — '+tr('Kalkulator Paket Travel')+' | by hardika.pinanta';staticTexts.forEach(function(x){x[0].textContent=tr(x[1]);});placeholders.forEach(function(x){x[0].placeholder=tr(x[1]);});document.querySelectorAll('.nav-button').forEach(function(b){var label=b.querySelector('[data-ui]');b.setAttribute('aria-label',label.textContent);b.title=label.textContent;});$('#g-mk').setAttribute('aria-label',lang==='en'?'Markup percent':'Markup persen');render();calc();}
+function num(v){var n=Number(v);return Number.isFinite(n)?n:0;}
+function money(n,c){return new Intl.NumberFormat(lang==='en'?'en-SG':'id-ID',{style:'currency',currency:c,minimumFractionDigits:c==='IDR'?0:2,maximumFractionDigits:c==='IDR'?0:2}).format(n);}
+function rp(n){return money(n,'IDR');}
+function fd(s){return s?new Intl.DateTimeFormat(lang==='en'?'en-GB':'id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(s+'T00:00:00Z')):'';}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+function departure(){var arrival=$('#g-arrival').value,d=num($('#g-days').value);$('#g-departure').value='';if(arrival&&Number.isInteger(d)&&d>0){var date=new Date(arrival+'T00:00:00Z');date.setUTCDate(date.getUTCDate()+d-1);if(Number.isFinite(date.getTime())&&date.getUTCFullYear()<=9999)$('#g-departure').value=date.toISOString().slice(0,10);}}
+function ferryRoute(it){var origin=[it.originPort,it.originCountry].filter(Boolean).join(', '),destination=[it.destinationPort,it.destinationCountry].filter(Boolean).join(', ');return origin||destination?(origin||tr('(belum diisi)'))+' → '+(destination||tr('(belum diisi)')):'';}
+function tripLabel(it){return tr(it.trip==='one'?'1 way — Sekali jalan':'2 ways — Pulang-pergi');}
+function mk(type){return {type:type,trip:"round",originCountry:"",originPort:"",destinationCountry:"",destinationPort:"",name:"",detail:type==="hotel"?"Superior":"",loc:"",d1:"",d2:"",modal:"",q1:1,q2:1,tax:"incl",taxPct:21,coop:"tidak",own:"sewa",mk:""}}
+
+function field(it,i,f){
+ var k=f[0],l=tr(f[1]),t=f[2],d='data-i="'+i+'" data-k="';
+ if(it.type==='ferry'&&k==='d2'&&it.trip==='one')return '';
+ if(it.type==='ferry'&&k==='modal')l=tr(it.trip==='one'?'Modal per pax — sekali jalan (Rp)':'Modal per pax — pulang-pergi (Rp)');
+ if(t==='country')return '<div><label>'+l+'</label><select '+d+k+'">'+opt(it[k],[["","Pilih negara"],["Indonesia","Indonesia"],["Malaysia","Malaysia"],["Singapore","Singapore"]])+'</select></div>';
+ if(t==='trip')return '<div><label>'+l+'</label><select '+d+'trip">'+opt(it.trip,[["one","1 way — Sekali jalan"],["round","2 ways — Pulang-pergi"]])+'</select></div>';
+ if(t==="tax")return '<div><label>'+l+'</label><select '+d+'tax">'+opt(it.tax,[["incl","Sudah termasuk"],["excl","Belum termasuk"]])+'</select></div><div><label>'+tr('Pajak dan service (%)')+'</label><input '+d+'taxPct" type="number" min="0" step="any" value="'+it.taxPct+'"></div>';
+ if(t==="coop")return '<div><label>'+l+'</label><select '+d+'coop">'+opt(it.coop,[["tidak","Tidak ada"],["ya","Ada kerja sama"]])+'</select></div>';
+ if(t==="own")return '<div><label>'+l+'</label><select '+d+'own">'+opt(it.own,[["sewa","Sewa vendor"],["milik","Milik sendiri"]])+'</select></div>';
+ if(t==="num")return '<div><label>'+l+'</label><input '+d+k+'" type="number" min="0" step="any" inputmode="decimal" value="'+esc(it[k])+'"></div>';
+ return '<div><label>'+l+'</label><input '+d+k+'" type="'+t+'" value="'+esc(it[k])+'"></div>';
+}
+function opt(v,a){return a.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===v?" selected":"")+'>'+tr(o[1])+'</option>'}).join("")}
+
+function render(){
+ $("#items").innerHTML=items.map(function(it,i){
+  var c=T[it.type];
+  return '<div class="card item"><div class="ih"><h2>'+icon(itemIcons[it.type])+tr(c.label)+" "+(i+1)+'</h2><button class="x" data-del="'+i+'">'+icon('trash')+tr('Hapus')+'</button></div><div class="grid">'+c.f.map(function(f){return field(it,i,f)}).join("")+
+  '<div><label>'+tr('Markup khusus item (%, kosong = umum)')+'</label><input data-i="'+i+'" data-k="mk" type="number" min="1" max="100" step="any" value="'+esc(it.mk)+'"></div></div>'+(it.type==='ferry'?'<p class="note">'+tr('Isi harga tiket sesuai jenis perjalanan yang dipilih. Untuk 2 ways, masukkan total tiket pergi + pulang per pax; harga tidak dikalikan 2 otomatis.')+'</p>':'')+'<div class="res" id="r'+i+'"></div></div>';
+ }).join("");
+ document.querySelectorAll('#items label').forEach(function(l,i){var el=l.nextElementSibling;if(el){el.id='item-field-'+i;l.htmlFor=el.id;}});
+}
+
+function calc(){
+ departure();
+ var rates={IDR:1,SGD:num($('#g-kurs').value),MYR:num($('#g-myr').value)},currency=$('#g-currency').value,rate=rates[currency],gm=num($('#g-mkn').value),pax=num($('#g-pax').value),duration=num($('#g-days').value),rnd=$('#g-round').checked;
+ var invalid=rates.SGD<=0||rates.MYR<=0||pax<1||!Number.isInteger(pax)||duration<1||!Number.isInteger(duration)||gm<1||gm>100;
+ var badDate=items.some(function(it){return !(it.type==='ferry'&&it.trip==='one')&&it.d1&&it.d2&&(it.d2<it.d1||(it.type==='hotel'&&it.d2===it.d1));});
+ items.forEach(function(it){if(['modal','q1','q2','taxPct'].some(function(k){return num(it[k])<0;})||(it.mk!==''&&(num(it.mk)<1||num(it.mk)>100)))invalid=true;});
+ if(invalid||badDate){$('#preview-live').textContent='—';$('#preview-quote').textContent='—';document.querySelectorAll('[data-copy]').forEach(function(b){b.disabled=true;});['s-cost','s-sgd','s-idr','s-profit','s-margin','s-pp','pax-main','pax-count','pax-total','pax-cost','pax-profit','pax-formula'].forEach(function(id){$('#'+id).textContent='—';});$('#t-package').value='';$('#t-client').value='';$('#t-int').value='';document.querySelectorAll('.res').forEach(function(el){el.textContent='—';});$('#status').textContent=tr(badDate?'Tanggal selesai item harus setelah tanggal mulai untuk hotel, atau sama / setelahnya untuk item lain.':'Periksa isian: kurs harus lebih dari 0; pax dan hari harus bilangan bulat minimal 1; biaya dan jumlah tidak boleh negatif; markup 1–100%.');$('#status').className='bad';return;}
+ function all(idr){return ['IDR','SGD','MYR'].map(function(c){return c+': '+money(idr/rates[c],c);}).join(' | ');}
+ var tc=0,ts=0,cl=[],il=[],previewRows=[],categoryTotals={};
+ items.forEach(function(it,i){
+  var c=T[it.type],q1=num(it.q1),q2=c.u[1]?num(it.q2):1,mult=q1*q2,cu=num(it.modal)*(it.tax==='excl'?1+num(it.taxPct)/100:1),m=it.mk!==''?num(it.mk):gm;
+  var us=cu/rate*(1+m/100);us=rnd?Math.ceil(us-1e-9):Math.round(us*(currency==='IDR'?1:100))/(currency==='IDR'?1:100);
+  var cost=cu*mult,sell=us*mult;tc+=cost;ts+=sell;
+  categoryTotals[it.type]=(categoryTotals[it.type]||0)+sell;
+  previewRows.push({label:tr(c.label)+(it.type==='ferry'?' · '+tripLabel(it):'')+(it.name?' · '+it.name:'')+(it.type==='ferry'&&ferryRoute(it)?' · '+ferryRoute(it):''),total:sell});
+  $('#r'+i).textContent=tr('Modal')+': '+rp(cost)+' · '+tr('Harga jual satuan')+': '+money(us,currency)+' · '+tr('Subtotal jual')+': '+money(sell,currency)+' · '+tr('Harga jual / pax')+': '+money(sell/pax,currency)+' · Markup: '+m+'%';
+  var qty=q1+' '+tr(c.u[0])+(c.u[1]?' × '+q2+' '+tr(c.u[1]):'');
+  var a=[tr(c.label)+': '+(it.name||tr('(belum diisi)'))+(it.detail?' - '+it.detail:'')];
+  if(it.type==='ferry'){a.push(tr('Jenis perjalanan')+': '+tripLabel(it));if(ferryRoute(it))a.push(tr('Rute keberangkatan')+': '+ferryRoute(it));}
+  if(it.loc)a.push(tr('Lokasi')+': '+it.loc);
+  if(it.d1)a.push(tr('Tanggal')+': '+fd(it.d1)+(it.d2&&!(it.type==='ferry'&&it.trip==='one')?' '+tr('s/d')+' '+fd(it.d2):''));
+  cl.push(a.concat([qty+' × '+money(us,currency)+' = '+money(sell,currency),tr('Harga jual / pax')+': '+money(sell/pax,currency)]).join('\n'));
+  if(it.type==='van')a.push(tr('Kendaraan')+': '+tr(it.own==='milik'?'Milik sendiri':'Sewa vendor'));
+  if(it.type==='hotel'||it.type==='ferry')a.push(tr('Kerja sama')+': '+tr(it.coop==='ya'?'Ada kerja sama':'Tidak ada'));
+  a.push(tr('Pajak')+': '+tr(it.tax==='excl'?'Belum termasuk':'Sudah termasuk')+(it.tax==='excl'?' (+'+num(it.taxPct)+'%)':''));
+  a.push(tr('Modal')+': '+qty+' × '+rp(cu)+' = '+rp(cost));
+  a.push(tr('Jual')+': '+money(sell,currency)+' (markup '+m+'%)');il.push(a.join('\n'));
+ });
+ var si=ts*rate,pr=si-tc,mg=si>0?pr/si*100:0;
+ function previewTable(rows){
+  if(!rows.length)return '<p class="note">'+tr('Belum ada komponen biaya.')+'</p>';
+  return '<div class="preview-scroll"><table class="price-preview"><thead><tr><th scope="col">'+tr('Komponen')+'</th><th scope="col">'+tr('Per pax')+'</th><th scope="col">Total</th></tr></thead><tbody>'+rows.map(function(row){return '<tr><th scope="row">'+esc(row.label)+'</th><td>'+money(row.total/pax,currency)+'</td><td>'+money(row.total,currency)+'</td></tr>';}).join('')+'</tbody><tfoot><tr><th scope="row">'+tr('Total semua')+'</th><td>'+money(ts/pax,currency)+'</td><td>'+money(ts,currency)+'</td></tr></tfoot></table></div>';
+ }
+ $('#preview-live').innerHTML=previewTable(Object.keys(categoryTotals).map(function(type){return {label:tr(T[type].label),total:categoryTotals[type]};}));
+ $('#preview-quote').innerHTML=previewTable(previewRows);
+ $('#pax-main').textContent=money(ts/pax,currency)+' / pax';
+ $('#pax-count').textContent=pax+' pax';
+ $('#pax-total').textContent=money(ts,currency);
+ $('#pax-cost').textContent=money(tc/rate/pax,currency);
+ $('#pax-profit').textContent=money(pr/rate/pax,currency);
+ $('#pax-formula').textContent=money(ts,currency)+' ÷ '+pax+' pax = '+money(ts/pax,currency)+' / pax';
+ $('#s-cost').textContent=rp(tc);$('#s-sgd').textContent=money(ts,currency);$('#s-idr').textContent=all(si).split(' | ').join('\n');$('#s-profit').textContent=rp(pr);$('#s-margin').textContent=mg.toFixed(1)+'%';$('#s-pp').textContent=all(si/pax).split(' | ').join('\n');
+ $('#status').textContent=!items.length?tr('Tambahkan hotel, ferry, van, atau biaya lain untuk mulai menghitung.'):pr<0?tr('Rugi: harga jual di bawah modal.'):'';$('#status').className=pr<0?'bad':'';
+ var meta=[tr('Nama paket')+': '+($('#g-name').value.trim()||tr('Paket'))];
+ [['g-client','Nama pelanggan'],['g-origin','Asal pelanggan'],['g-preparer','Nama penghitung / pembuat penawaran']].forEach(function(x){meta.push(tr(x[1])+': '+($('#'+x[0]).value.trim()||'—'));});
+ meta.push(tr('Tanggal kedatangan')+': '+(fd($('#g-arrival').value)||'—'),tr('Tanggal kepulangan')+': '+(fd($('#g-departure').value)||'—'),tr('Jumlah hari perjalanan')+': '+duration,tr('Jumlah pax')+': '+pax);
+ if($('#g-plan').value.trim())meta.push(tr('Rencana perjalanan')+': '+$('#g-plan').value.trim());
+ var header=meta.join('\n'),totals='TOTAL: '+all(si)+'\n'+tr('Per pax')+': '+all(si/pax);
+ $('#t-client').value=items.length?tr('PENAWARAN')+'\n'+header+'\n\n'+cl.join('\n\n')+'\n\n'+totals+'\n'+tr('Harga sudah termasuk pajak.'):'';
+ $('#t-int').value=items.length?tr('Rekap internal').toUpperCase()+'\n'+header+'\n'+tr('Kurs')+': 1 SGD = '+rp(rates.SGD)+'; 1 MYR = '+rp(rates.MYR)+'\n\n'+il.join('\n\n')+'\n\n'+tr('Total modal')+': '+rp(tc)+'\n'+totals+'\nProfit: '+rp(pr)+' ('+mg.toFixed(1)+'%)':'';
+ $('#q-client').value=$('#g-client').value;$('#q-name').value=$('#g-name').value;
+ $('#t-package').value=items.length?packageProposal(ts,pax,currency,duration):'';
+ document.querySelectorAll('[data-copy]').forEach(function(b){b.disabled=!items.length;});
+}
+
+function packageProposal(total,pax,currency,duration){
+ function val(id){return $('#'+id).value.trim();}
+ function amount(n){return currency+' '+new Intl.NumberFormat(lang==='en'?'en-SG':'id-ID',{minimumFractionDigits:currency==='IDR'?0:2,maximumFractionDigits:currency==='IDR'?0:2}).format(n);}
+ var title=(val('g-name')||tr('Paket')).toUpperCase()+' ('+pax+' PAX)';
+ var lines=['*'+title+'*',tr('Klien')+': '+(val('g-client')||'—')];
+ var period=val('q-period');if(!period&&val('g-arrival'))period=fd(val('g-arrival'))+' – '+fd(val('g-departure'));if(period)lines.push('_'+period+'_');
+ lines.push('',tr('HARGA PAKET')+':','• '+amount(total/pax)+' / pax','• '+tr('Total untuk')+' '+pax+' Pax: '+amount(total));
+ var custom=val('q-inclusions');
+ var inclusions=custom?custom.split('\n').map(function(x){return x.trim().replace(/^[•*-]\s*/, '');}).filter(Boolean):items.map(function(it){
+  var c=T[it.type],qty=num(it.q1)+' '+tr(c.u[0])+(c.u[1]?' × '+num(it.q2)+' '+tr(c.u[1]):'');
+  return tr(c.label)+': '+(it.name||tr('(belum diisi)'))+(it.detail?' — '+it.detail:'')+' ('+qty.trim()+')'+(it.type==='ferry'?' — '+tripLabel(it)+(ferryRoute(it)?': '+ferryRoute(it):''):'');
+ });
+ lines.push('',tr('FASILITAS TERMASUK')+':');inclusions.forEach(function(x){lines.push('• '+x);});
+ var itinerary=val('q-itinerary')||val('g-plan');if(itinerary)lines.push('',tr('RENCANA PERJALANAN')+' ('+duration+'D'+Math.max(0,duration-1)+'N):',itinerary);
+ if(val('q-notes'))lines.push('','_'+tr('Catatan')+': '+val('q-notes')+'_');
+ lines.push('',val('q-closing')||tr('Silakan hubungi kami jika ingin melanjutkan pemesanan!'));
+ return lines.join('\n');
+}
+
+function days(it,i){
+ if(!it.d1||!it.d2)return;
+ var d=Math.round((new Date(it.d2)-new Date(it.d1))/864e5);
+ var n=it.type==="hotel"?d:it.type==="van"?d+1:0;
+ if(n>0){it.q2=n;var e=document.querySelector('[data-i="'+i+'"][data-k="q2"]');if(e)e.value=n;}
+}
+
+document.addEventListener("input",function(e){
+ var t=e.target;
+ if(t.id==='q-client')$('#g-client').value=t.value;if(t.id==='q-name')$('#g-name').value=t.value;
+ if(t.id==="g-lang"){setLanguage();return;}
+ if(t.id==="g-mk"){$("#g-mkn").value=t.value;calc();return;}
+ if(t.id==="g-mkn"){var v=Math.min(100,Math.max(1,num(t.value)||1));$("#g-mk").value=v;calc();return;}
+ if(t.dataset&&t.dataset.i!==undefined){var it=items[t.dataset.i];it[t.dataset.k]=t.value;if(t.dataset.k==="trip"){var index=t.dataset.i;render();calc();var select=document.querySelector('[data-i="'+index+'"][data-k="trip"]');if(select)select.focus();return;}if(t.dataset.k==="d1"||t.dataset.k==="d2")days(it,t.dataset.i);}
+ calc();
+});
+document.addEventListener("change",function(e){if(e.target.id==="g-round")calc();});
+document.addEventListener("click",function(e){
+ var b=e.target.closest("button");if(!b)return;
+ if(b.dataset.panel){
+  var panel=b.dataset.panel;
+  document.querySelectorAll('.app-panel').forEach(function(el){el.hidden=el.id!=='panel-'+panel;});
+  document.querySelectorAll('[data-panel]').forEach(function(el){var active=el.dataset.panel===panel;el.classList.toggle('active',active);if(active)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');});
+  var heading=document.querySelector('#panel-'+panel+' h2');heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});
+  window.scrollTo({top:0,behavior:'smooth'});return;
+ }
+ if(b.id==='itinerary-example'){
+ $('#q-itinerary').value=lang==='en'?`Day 1: Arrival & Batam City Tour
+• Pick-up at Batam Ferry Terminal
+• Welcome to Batam Landmark & Barelang Bridge
+• Local Seafood Lunch / Dinner
+• Hotel Check-in & Free Leisure at Nagoya Hill
+
+Day 2: Shopping & Leisure
+• Breakfast at Hotel
+• Batam Layer Cake (Kue Lapis) & Local Souvenir Shopping
+• Mega Mall / Grand Batam Mall & Massage / Spa Session
+• Seafood Dinner & Return to Hotel
+
+Day 3: Free & Easy – Departure
+• Breakfast at Hotel & Check-out
+• Last-minute Shopping / Coffee Break
+• Transfer to Ferry Terminal for Departure to Singapore`:`Hari 1: Kedatangan & City Tour Batam
+• Penjemputan di terminal ferry Batam
+• Welcome to Batam & Jembatan Barelang
+• Makan siang / malam seafood lokal
+• Check-in hotel & waktu bebas di Nagoya Hill
+
+Hari 2: Belanja & Santai
+• Sarapan di hotel
+• Belanja kue lapis & oleh-oleh lokal
+• Mega Mall / Grand Batam Mall & sesi pijat / spa
+• Makan malam seafood & kembali ke hotel
+
+Hari 3: Waktu Bebas – Kepulangan
+• Sarapan di hotel & check-out
+• Belanja terakhir / istirahat kopi
+• Antar ke terminal ferry untuk kembali ke Singapore`;
+ calc();return;
+ }
+ if(b.id==='example'){
+ var demo={'g-client':'Sarah Tan','g-origin':'Singapore','g-preparer':'Andi','g-name':'Batam 2D1N','g-arrival':'2027-01-15','g-days':'2','g-pax':'4','g-kurs':'14184','g-myr':'3200','g-mkn':'15','g-mk':'15','g-currency':'SGD','g-plan':'Day 1 / Hari 1: Batam city tour. Day 2 / Hari 2: Shopping / belanja & ferry transfer.'};
+ Object.keys(demo).forEach(function(id){$('#'+id).value=demo[id];});$('#g-round').checked=true;
+ items=[Object.assign(mk('hotel'),{name:'Example Hotel / Hotel Contoh',modal:650000,q1:2,q2:1,d1:'2027-01-15',d2:'2027-01-16'}),Object.assign(mk('ferry'),{name:'Example Ferry / Ferry Contoh',originCountry:'Singapore',originPort:'HarbourFront',destinationCountry:'Indonesia',destinationPort:'Batam Centre',detail:'',modal:750000,q1:4,d1:'2027-01-15',d2:'2027-01-16'}),Object.assign(mk('van'),{name:'Example Van / Van Contoh',modal:900000,q1:1,q2:2,d1:'2027-01-15',d2:'2027-01-16'})];render();calc();
+ }
+ else if(b.dataset.add){var newItem=mk(b.dataset.add);if(b.dataset.add==='meal'){newItem.q1=Math.max(1,num($('#g-pax').value));newItem.d1=$('#g-arrival').value;}items.push(newItem);render();calc();}
+ else if(b.dataset.del!==undefined){items.splice(+b.dataset.del,1);render();calc();}
+ else if(b.dataset.copy){
+  var ta=document.getElementById(b.dataset.copy);
+  if(!ta.value)return;
+  function feedback(ok){b.innerHTML=icon(ok?'check2':'clipboard')+'<span>'+tr(ok?'Tersalin':'Tekan Ctrl+C')+'</span>';setTimeout(function(){b.innerHTML=icon('clipboard')+'<span>'+tr('Salin')+'</span>';},1600);}
+  function fallback(){ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length);var ok=false;try{ok=document.execCommand('copy');}catch(x){}feedback(ok);}
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(ta.value).then(function(){feedback(true);},fallback);else fallback();
+ }
+});
+items=[mk("hotel"),mk("ferry"),mk("van")];setLanguage();
+</script>
+<script src="subscription-demo.js"></script>
+</body>
+</html>

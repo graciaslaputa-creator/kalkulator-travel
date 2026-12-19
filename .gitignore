@@ -1,0 +1,12 @@
+node_modules/
+.next/
+.netlify/
+out/
+coverage/
+.env
+.env.local
+.env*.local
+.env.*
+!.env.example
+*.log
+.DS_Store
