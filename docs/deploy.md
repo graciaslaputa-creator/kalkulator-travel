@@ -1,5 +1,7 @@
 # Deploy aplikasi dengan akun yang sudah ada
 
+**Target deploy saat ini adalah Vercel:** ikuti [panduan Vercel](deploy-vercel.md). Panduan Netlify di bawah disimpan sebagai referensi.
+
 Konfigurasi Netlify sudah tersedia di `netlify.toml`. Gunakan repository Git, bukan upload folder HTML statis, karena login dan draft memerlukan server Next.js.
 
 1. Import repository ini di Netlify. Gunakan Node.js 22, build command `npm run build:deploy`, publish directory `.next`.
@@ -22,6 +24,6 @@ Jika pesan **Permintaan tidak diizinkan** muncul, cocokkan origin URL browser de
 
 `npm run check:deploy` dapat dijalankan secara lokal setelah environment produksi tersedia. `npm run build` tetap tersedia untuk pemeriksaan build tanpa koneksi database. `npm test` dan `npm run test:integration` memeriksa aplikasi; integration test memakai database sementara khusus pengujian, tidak mengubah database akun Anda.
 
-Untuk Vercel, import sebagai Next.js, isi keempat variabel di atas, dan gunakan build command `npm run build:deploy`. Konfigurasi hosting sebenarnya dan koneksi Atlas tetap harus diverifikasi pada deployment.
+Untuk Vercel, gunakan [panduan Vercel](deploy-vercel.md) dengan build default `npm run build`. Konfigurasi hosting sebenarnya dan koneksi Atlas tetap harus diverifikasi pada deployment.
 
 Referensi: [Konfigurasi Next.js di Netlify](https://docs.netlify.com/snippets/frameworks/nextjs-config-values/) dan [environment variables Netlify](https://docs.netlify.com/build/frameworks/use-environment-variables-with-frameworks/).

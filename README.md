@@ -2,6 +2,8 @@
 
 Aplikasi internal JavaScript / Next.js, Tailwind CSS, dan MongoDB Atlas. Menggantikan prototype TravelDesk. Tidak ada subscription, paywall, atau prank pada aplikasi baru.
 
+Target deploy saat ini: **Vercel**. Ikuti [panduan deploy Vercel](docs/deploy-vercel.md).
+
 ## Menjalankan
 
 1. Gunakan Node.js 22 atau lebih baru.
@@ -45,7 +47,7 @@ Panduan lengkap untuk memakai akun yang sudah ada: [docs/deploy.md](docs/deploy.
 
 ## Migrasi Vercel
 
-Import repository sebagai Next.js, Node 22, tambahkan environment variables yang sama. Ubah APP_URL ke domain Vercel. MongoDB/schema tidak perlu dipindahkan. Tidak ada API Netlify khusus yang dipakai.
+Ikuti [panduan deploy Vercel](docs/deploy-vercel.md). Import repository sebagai Next.js, gunakan build default `npm run build`, dan tambahkan environment variables yang sama. Ubah APP_URL ke domain Vercel, lalu redeploy. MongoDB/schema tidak perlu dipindahkan. Tidak ada API Netlify khusus yang dipakai.
 
 Dokumentasi acuan: [Next.js installation](https://nextjs.org/docs/app/getting-started/installation), [Next.js on Netlify](https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/), [MongoDB connection pool](https://www.mongodb.com/docs/drivers/node/current/connect/mongoclient/).
 
