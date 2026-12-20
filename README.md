@@ -32,13 +32,15 @@ Tidak ada akun default atau bypass login. Jika environment belum diisi, halaman 
 - Excel `.xlsx` dan CSV berisi HPP + harga jual; PDF berisi HPP dan halaman penawaran. Export internal memuat modal/profit, jangan langsung mengirim seluruh file internal ke pelanggan. Gunakan Copy Text untuk klien.
 - PDF menggunakan font Latin bawaan (Indonesia/English); nama dengan karakter non-Latin memerlukan font tambahan pada pengembangan berikutnya.
 
-## Netlify sementara
+## Deploy Netlify
+
+Panduan lengkap untuk memakai akun yang sudah ada: [docs/deploy.md](docs/deploy.md).
 
 1. Push repository ke GitHub tanpa file env. `.gitignore` sudah mencakup `.env`, `.env.local`, dan `.env*.local`.
-2. Import repository di Netlify. Build: `npm run build`; publish: `.next`; Node 22. `netlify.toml` disediakan. Next.js runtime Netlify menangani App Router dan API Node, bukan static export.
+2. Import repository di Netlify. Build: `npm run build:deploy`; publish: `.next`; Node 22. `netlify.toml` disediakan. Next.js runtime Netlify menangani App Router dan API Node, bukan static export.
 3. Isi empat environment variables dari `.env.example` melalui dashboard Netlify. `APP_URL` adalah URL HTTPS site Netlify. Jangan gunakan awalan `NEXT_PUBLIC_` untuk rahasia.
 4. Atur MongoDB Atlas Database Access untuk user aplikasi dan izin read/write hanya pada database aplikasi. Sesuai PRD, Network Access dapat memakai `0.0.0.0/0` untuk server Netlify dengan IP dinamis. Ini membuka jalur jaringan dari semua IP, jadi tetap wajib password kuat, TLS, user terbatas, dan jangan membagikan URI. Pengaturan Atlas tidak diubah oleh kode ini.
-5. Jalankan provisioning akun dari lokal memakai database Atlas yang sama, lalu deploy/redeploy. Uji login dan simpan draft pada deployment.
+5. Gunakan database Atlas yang menyimpan akun Anda; akun yang sudah ada tidak perlu dibuat ulang. Untuk database baru saja, jalankan provisioning akun dari lokal. Deploy/redeploy, lalu uji login dan simpan draft pada deployment.
 6. Bila URL berubah, ubah APP_URL. URL deploy preview yang berbeda memerlukan APP_URL sesuai context preview.
 
 ## Migrasi Vercel
