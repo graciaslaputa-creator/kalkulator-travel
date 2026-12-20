@@ -25,7 +25,7 @@ Tidak ada akun default atau bypass login. Jika environment belum diisi, halaman 
 - Hotel: tarif weekday/weekend terpisah; tarif terpilih × kamar × malam.
 - Ferry: default 2-way, tarif PP × pax, tanpa perkalian 2 tambahan. Pilihan 1-way dan rute pelabuhan dari versi sebelumnya dipertahankan.
 - Golf: weekday/weekend, holes, pax; caddie/buggy/insurance opsional. Tambahan diisi **per pax**, total dikalikan jumlah pax. Untuk buggy yang dipakai berdua, masukkan alokasi biaya per pax.
-- Transport transfer: tarif rute per mobil × jumlah mobil atau tarif per pax × pax.
+- Transport transfer: tarif rute per mobil per hari × jumlah mobil × hari atau tarif per pax per hari × pax × hari. Untuk transfer satu kali, isi 1 hari.
 - Transport Full Include: **tarif paket seluruh layanan per hari × hari**. Mencakup mobil, driver, BBM, parkir, air mineral. Jumlah mobil tidak dikalikan lagi. Kapasitas adalah keterangan.
 - Modal di IDR; harga jual IDR/SGD/MYR; kurs manual. Harga jual tiap komponen dibulatkan sesuai mata uang, lalu dijumlah. Harga final per pax = total jual ÷ pax paket; bukan input modal terpisah.
 - Preview Ringkas/Detail menampilkan **harga jual**, bukan HPP. Hotel, ferry, transport dan golf jika digunakan. Teks yang ditulis pengguna tidak diterjemahkan otomatis.
@@ -60,3 +60,5 @@ Webpack dipakai eksplisit untuk build/dev agar tidak bergantung pada proses loka
 Lihat `docs/data-model.md`. Setiap item sudah memiliki `vendorId` nullable untuk penambahan List Vendor/corporate price. Fase 1 tidak menampilkan menu vendor palsu. Draft memiliki `schemaVersion`, `version` untuk optimistic locking, dan snapshot harga sehingga harga historis tidak berubah ketika vendor diperbarui nanti.
 
 Prototype HTML sebelumnya diarsipkan dalam `legacy/`, bukan aplikasi produksi. Mulai aplikasi baru melalui `npm run dev`, bukan membuka file HTML lama. Kredensial Atlas dan akun hosting belum disertakan; deployment online harus dilakukan setelah environment diisi.
+
+Harga jual dapat dipilih per paket: **Markup** = modal × (1 + markup / 100), atau **Gross up** = modal ÷ (1 − margin / 100). Contoh modal Rp1.000.000 pada 20%: markup Rp1.200.000; gross up Rp1.250.000. Margin gross up 0–99,99%. Harga modal tetap diisi di komponen; subtotal jual, profit, penawaran dan ekspor mengikuti metode yang dipilih. Draft lama tetap memakai markup.

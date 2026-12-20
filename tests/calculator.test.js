@@ -2,8 +2,37 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { draftSchema,newDraft,newItem } from '../lib/schema.js';
 import { calculate,quoteText } from '../lib/calculator.js';
-import { csvCell } from '../lib/exports.js';
+import { csvCell,exportRows } from '../lib/exports.js';
+import { migrateDraft } from '../lib/migrations.js';
 const make=(type,values={})=>({...newItem(type),...values});
+test('markup and gross up use different bases and preserve cost',()=>{
+ const d={...newDraft(),currency:'IDR',pax:2,markup:20,margin:20,items:[make('ferry',{price:1000000,pax:1})]};
+ assert.equal(calculate(d).total,1200000);
+ d.pricingMethod='grossUp';const r=calculate(d);
+ assert.equal(r.cost,1000000);assert.equal(r.total,1250000);assert.equal(r.profit,250000);assert.equal(r.perPax,625000);assert(!r.incomplete);
+ assert.equal(exportRows(d,'id')[0][6],1250000);
+ assert(quoteText(d).includes('1.250.000'));assert(!quoteText(d).includes('1.000.000'));
+ d.margin=0;assert.equal(calculate(d).total,1000000);
+ d.margin=99.99;assert(!calculate(d).pricingInvalid);assert(Number.isFinite(calculate(d).total));
+});
+test('invalid gross up percentages are rejected and never yield infinite prices',()=>{
+ for(const margin of [null,-1,100,101,Infinity,NaN]){
+  const d={...newDraft(),pricingMethod:'grossUp',margin,items:[make('ferry',{price:1000000})]};
+  assert(!draftSchema.safeParse(d).success);const r=calculate(d);assert(r.incomplete);assert(r.pricingInvalid);assert.equal(r.perPax,null);assert.equal(r.profit,null);assert(Number.isFinite(r.total));
+ }
+});
+test('gross up component rounding reconciles in every selling currency',()=>{
+ for(const currency of ['IDR','SGD','MYR']){
+  const d={...newDraft(),currency,pricingMethod:'grossUp',margin:23.5,pax:7,items:[make('hotel',{weekdayPrice:123456,rooms:3,nights:2}),make('transport',{price:250001,vehicles:2,days:3})]};
+  const r=calculate(d),scale=currency==='IDR'?1:100;
+  for(const row of r.rows)assert.equal(row.selling,Math.round(row.cost/0.765/r.rate*scale)/scale);
+  assert.equal(r.total,r.rows.reduce((sum,row)=>sum+row.sellingMinor,0)/scale);assert.equal(r.perPax,r.total/7);
+ }
+});
+test('drafts without pricing options keep markup totals',()=>{
+ const {pricingMethod,margin,...old}={...newDraft(),currency:'IDR',markup:20,items:[make('ferry',{price:1000000})]};
+ const parsed=draftSchema.parse(old);assert.equal(parsed.pricingMethod,'markup');assert.equal(calculate(old).total,1200000);assert.equal(calculate(parsed).total,1200000);
+});
 test('blank fields, zero prices and missing vendor names are valid drafts',()=>{
  const input={...newDraft(),pax:null,items:[make('hotel',{rooms:null,nights:0,weekdayPrice:''}),make('golf')]};const draft=draftSchema.parse(input);const r=calculate(draft);assert.equal(draft.items[0].weekdayPrice,null);assert.equal(r.missingPrices,2);assert(r.incomplete);assert.equal(r.perPax,null);assert.equal(r.cost,0);
 });
@@ -14,6 +43,26 @@ test('hotel weekday/weekend, 2-way ferry, full transport and golf extras calcula
 });
 test('transport transfers multiply vehicles OR pax, never hidden operating costs',()=>{
  const draft={...newDraft(),items:[make('transport',{price:250000,vehicles:2,pax:9})]};assert.equal(calculate(draft).cost,500000);draft.items[0].basis='pax';assert.equal(calculate(draft).cost,2250000);
+});
+test('transport days multiply vehicle and pax costs, selling prices and export factors',()=>{
+ for(const basis of ['vehicle','pax']){
+  const d={...newDraft(),currency:'IDR',markup:20,pax:4,items:[make('transport',{basis,price:250000,vehicles:2,pax:4,days:3})]};
+  const r=calculate(d),cost=basis==='vehicle'?1500000:3000000;
+  assert.equal(r.cost,cost);assert.equal(r.total,cost*1.2);assert.equal(r.perPax,cost*1.2/4);
+  assert.deepEqual(r.rows[0].factors,[basis==='vehicle'?2:4,3]);
+  assert.equal(exportRows(d,'id')[0][4],basis==='vehicle'?'2 × 3':'4 × 3');
+  for(const mode of ['summary','detail']){assert(quoteText(d,mode,'id').includes('3 hari'));assert(quoteText(d,mode,'en').includes('3 days'));}
+  for(const days of [null,0]){d.items[0].days=days;assert(calculate(d).incomplete);assert.equal(calculate(d).cost,0);}
+ }
+});
+test('legacy transfer migration preserves totals and full-service days',()=>{
+ const old={...newDraft(),schemaVersion:1,items:[make('transport',{price:250000,vehicles:2,days:5}),make('transport',{service:'full',price:1000000,days:3})]};
+ const migrated=draftSchema.parse(old);
+ assert.equal(migrated.schemaVersion,2);assert.equal(migrated.items[0].days,1);assert.equal(migrated.items[1].days,3);
+ assert.equal(old.items[0].days,5);assert.equal(calculate(old).cost,3500000);assert.equal(calculate(migrated).cost,3500000);
+ assert.deepEqual(migrateDraft(migrated),migrated);
+ const {schemaVersion,...unversioned}=old;assert.equal(draftSchema.parse(unversioned).items[0].days,1);
+ migrated.items[0].days=2;assert.equal(calculate(draftSchema.parse(migrated)).cost,4000000);
 });
 test('incomplete golf extras flagged only when enabled; 0 is unpriced',()=>{
  const d={...newDraft(),items:[make('golf',{weekdayPrice:500000,pax:4,caddie:false,caddiePrice:0})]};assert(!calculate(d).incomplete);d.items[0].caddie=true;assert(calculate(d).incomplete);assert.equal(calculate(d).cost,2000000);

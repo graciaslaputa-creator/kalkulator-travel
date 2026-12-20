@@ -9,4 +9,8 @@
 
 Fase 2: `vendors` dengan ownerId/organizationId, type, contact dan corporate rates (currency, weekday/weekend, validFrom/validUntil, route/course/holes). Draft menyimpan snapshot rate; vendorId hanya referensi. Jangan melakukan join ke live corporate price saat menghitung draft historis. Jika multi-organization diperkenalkan, migrasikan scope dengan explicit membership checks; jangan mengganti ownerId berdasarkan input klien.
 
-Full transport rate adalah harga paket seluruh layanan per hari. Transfer rate adalah per trip/unit atau per pax. Golf extras adalah alokasi per pax. Modifikasi definisi billing di masa depan harus menaikkan schemaVersion dan menyertakan migrasi eksplisit.
+Full transport rate adalah harga paket seluruh layanan per hari. Transfer rate adalah per mobil per hari atau per pax per hari, dikalikan jumlah mobil/pax dan hari. Golf extras adalah alokasi per pax. Modifikasi definisi billing di masa depan harus menaikkan schemaVersion dan menyertakan migrasi eksplisit.
+
+Schema draft v2 menambahkan hari sebagai pengali transfer. `migrateDraft` mengubah draft v1 (termasuk tanpa schemaVersion) ke v2 dengan hari transfer = 1 agar total lama tetap sama; hari Full Include tetap dipertahankan. Migrasi dijalankan saat membuka draft, menghitung, dan memvalidasi penyimpanan. Penyimpanan berikutnya menulis versi 2.
+
+Opsi harga jual: `pricingMethod` (`markup` default untuk kompatibilitas draft lama, atau `grossUp`), `markup` (0–100), `margin` (0–99,99; default 15). Field tambahan ini tidak mengubah perhitungan draft lama; gross up digunakan hanya bila dipilih secara eksplisit. Persentase diterapkan ke modal tiap komponen sebelum konversi dan pembulatan mata uang.
