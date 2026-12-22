@@ -4,30 +4,59 @@ import { motion } from 'framer-motion';
 export default function LoginForm({configured}){
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[showPassword,setShowPassword]=useState(false);
  async function submit(e){e.preventDefault();setBusy(true);setError('');const form=new FormData(e.currentTarget);try{const response=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:form.get('email'),password:form.get('password')})});const result=await response.json();if(!response.ok)throw new Error(result.error);window.location.assign('/');}catch(err){setError(err.message||'Login gagal.');setBusy(false);}}
- return <main className="login-shell">
- <motion.div className="login-window" initial={{opacity:0,y:16}} animate={{opacity:1,y:0}} transition={{duration:0.6}}>
-  <section className="login-panel">
-   <div className="brand login-brand"><span className="brand-mark"><i className="bi bi-airplane" aria-hidden="true"/></span>Travel<span>Dev</span></div>
-   <form onSubmit={submit} className="login-form" aria-busy={busy}>
-    <span className="eyebrow">YOUR NEXT JOURNEY STARTS HERE</span>
-    <h1>Selamat datang<br/>kembali.</h1><p>Masuk dan wujudkan perjalanan berikutnya.</p>
-    {!configured&&<div className="notice">Aplikasi siap dikonfigurasi. Isi MONGODB_URI dan AUTH_SECRET di environment server, lalu gunakan akun internal Anda.</div>}
-    <label htmlFor="login-email">Email</label><div className="login-input"><i className="bi bi-envelope" aria-hidden="true"/><input id="login-email" name="email" type="email" autoComplete="username" required maxLength={254} placeholder="nama@perusahaan.com"/></div>
-    <label htmlFor="login-password">Kata sandi</label><div className="login-input"><i className="bi bi-lock" aria-hidden="true"/><input id="login-password" name="password" type={showPassword?'text':'password'} autoComplete="current-password" required maxLength={128} placeholder="Masukkan kata sandi"/><button type="button" className="password-toggle" aria-label={showPassword?'Sembunyikan kata sandi':'Tampilkan kata sandi'} aria-pressed={showPassword} onClick={()=>setShowPassword(v=>!v)}><i className={'bi bi-eye'+(showPassword?'-slash':'')} aria-hidden="true"/></button></div>
-    {error&&<p role="alert" className="error-text">{error}</p>}
-    <motion.button whileHover={{y:-2}} whileTap={{scale:0.98}} className="button primary login-submit" disabled={busy||!configured}>{busy?'Memproses…':'Masuk ke workspace'}<i className={'bi '+(busy?'bi-hourglass-split':'bi-arrow-right')} aria-hidden="true"/></motion.button>
-    <div className="login-security"><i className="bi bi-shield-check" aria-hidden="true"/><span>Workspace pribadi untuk tim travel Anda.</span></div>
-   </form>
-   <div className="login-footer">Travel Dev <span>by hardika.pinanta</span></div>
-  </section>
-  <section className="login-story" aria-label="Tentang Travel Dev">
-   <div className="story-orbit orbit-one"/><div className="story-orbit orbit-two"/>
-   <div className="story-copy"><span className="story-pill"><i className="bi bi-compass" aria-hidden="true"/> MADE FOR YOUR NEXT DESTINATION</span><h2>Perjalanan hebat.<br/>Dimulai dari rencana<br/><span>yang lebih baik.</span></h2><p>Susun paket, hitung biaya, dan siapkan penawaran.<br/>Semuanya dalam satu workspace.</p></div>
-   <div className="preview-scene" aria-hidden="true">
-    <motion.div className="floating-note" initial={{opacity:0,y:16}} animate={{opacity:1,y:0}} transition={{delay:0.5,duration:0.6}}><span className="note-icon"><i className="bi bi-check2"/></span><div>Semua detail, satu tempat.<small>Dari rencana menjadi perjalanan.</small></div></motion.div>
-    <div className="preview-device"><div className="preview-toolbar"><span className="preview-dots">● ● ●</span><span>Travel Dev / Workspace</span><i className="bi bi-person-circle"/></div><div className="preview-body"><div className="preview-sidebar"><i className="bi bi-airplane"/><i className="bi bi-grid"/><i className="bi bi-folder2"/><i className="bi bi-gear"/></div><div className="preview-content"><small>LET’S PLAN SOMETHING GREAT</small><h3>Perjalanan berikutnya.</h3><div className="preview-trip"><span><i className="bi bi-geo-alt"/> Batam, Indonesia</span><b>Golf & Leisure</b><small>3 hari · 2 malam · 12 pax</small><div className="trip-route"><i className="bi bi-geo-alt-fill"/><span/><i className="bi bi-airplane"/><span/><i className="bi bi-flag-fill"/></div></div><div className="preview-tiles"><div><i className="bi bi-building"/><span>Hotel</span><small>Stay in comfort</small></div><div><i className="bi bi-bus-front"/><span>Transport</span><small>Explore freely</small></div><div><i className="bi bi-flag"/><span>Golf</span><small>Enjoy the green</small></div></div><div className="preview-bottom"><span>Rencana tersusun rapi</span><b>Siap melangkah <i className="bi bi-arrow-up-right"/></b></div></div></div></div>
-   </div>
-   <div className="story-bottom"><span>PLAN WITH CLARITY. TRAVEL WITH CONFIDENCE.</span><div className="story-pagination"><b/><span/><span/></div></div>
-  </section>
- </motion.div></main>;
+ return (
+  <main className="flex min-h-screen items-center justify-center bg-[#f4f6f9] p-4 lg:p-8">
+   <motion.div className="grid w-full max-w-lg grid-cols-1 overflow-hidden rounded-3xl bg-white shadow-xl lg:min-h-[680px] lg:max-w-6xl lg:grid-cols-2"
+    initial={{opacity:0,y:16}} animate={{opacity:1,y:0}} transition={{duration:0.6}}>
+    <section aria-label="Tentang TravelDev" className="login-mesh relative m-3 mb-0 flex flex-col justify-between overflow-hidden rounded-2xl p-5 text-white lg:mb-3 lg:p-10">
+     <div className="flex items-center gap-2.5 text-xl font-bold tracking-tight lg:text-2xl">
+      <span className="grid size-9 place-items-center rounded-xl bg-white text-lg text-blue-700 lg:size-10">
+       <i className="bi bi-airplane-fill rotate-45" aria-hidden="true"/>
+      </span>
+      TravelDev
+     </div>
+     <p className="pt-2 text-xs text-blue-50 lg:hidden">Susun paket dan hitung HPP dalam satu tempat.</p>
+     <div className="hidden lg:block">
+      <span className="mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/20 px-3.5 py-1.5 text-xs font-medium backdrop-blur-md">
+       <i className="bi bi-briefcase" aria-hidden="true"/>Workspace Internal TravelDev
+      </span>
+      <h2 className="login-pitch">Perjalanan hebat dimulai dari HPP yang jelas.</h2>
+      <p className="max-w-md text-base leading-relaxed text-blue-50/90">Susun paket, hitung biaya modal hotel, ferry, golf, dan transport dalam satu tempat.</p>
+     </div>
+     <ol className="mt-10 hidden grid-cols-3 gap-3 lg:grid">
+      {['Susun komponen paket','Hitung HPP & profit','Ekspor penawaran siap kirim'].map((step,index)=>(
+       <li key={step} className={index===0
+        ? 'rounded-2xl bg-white p-4 font-semibold text-slate-900 shadow-sm'
+        : 'rounded-2xl border border-white/20 bg-white/15 p-4 font-medium text-white/90 backdrop-blur-md'}>
+        <span aria-hidden="true" className={'grid size-7 place-items-center rounded-full text-xs font-semibold text-white '+(index===0?'bg-blue-600':'bg-white/20')}>{index+1}</span>
+        <span className="mt-6 block text-xs leading-snug text-balance">{step}</span>
+       </li>
+      ))}
+     </ol>
+    </section>
+    <section className="flex flex-col justify-center bg-white px-5 py-8 sm:p-8 lg:p-14">
+     <form onSubmit={submit} className="mx-auto w-full max-w-sm" aria-busy={busy}>
+      <h1 className="login-title">Selamat datang kembali</h1>
+      <p className="mb-8 text-center text-sm text-slate-500">Masuk ke workspace TravelDev Anda</p>
+      {!configured&&<div className="mb-5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">Aplikasi siap dikonfigurasi. Isi MONGODB_URI dan AUTH_SECRET di environment server, lalu gunakan akun internal Anda.</div>}
+      <label htmlFor="login-email" className="mb-1.5 block text-xs font-semibold text-slate-700">Email</label>
+      <input className="login-field" id="login-email" name="email" type="email" autoComplete="username" required maxLength={254} placeholder="nama@perusahaan.com"/>
+      <label htmlFor="login-password" className="mt-5 mb-1.5 block text-xs font-semibold text-slate-700">Kata sandi</label>
+      <div className="relative">
+       <input className="login-field pr-12!" id="login-password" name="password" type={showPassword?'text':'password'} autoComplete="current-password" required maxLength={128} placeholder="Masukkan kata sandi"/>
+       <button type="button" className="absolute inset-y-0 right-0 grid w-12 place-items-center rounded-xl text-base text-slate-500 hover:text-blue-700" aria-label={showPassword?'Sembunyikan kata sandi':'Tampilkan kata sandi'} aria-pressed={showPassword} onClick={()=>setShowPassword(v=>!v)}>
+        <i className={'bi bi-eye'+(showPassword?'-slash':'')} aria-hidden="true"/>
+       </button>
+      </div>
+      {error&&<p role="alert" className="login-error">{error}</p>}
+      <motion.button whileHover={{y:-2}} whileTap={{scale:0.98}} className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#1d4ed8] py-3.5 font-semibold text-white shadow-sm transition-all enabled:hover:bg-[#1e40af] disabled:opacity-60!" disabled={busy||!configured}>
+       {busy?'Memproses…':'Masuk ke workspace'}
+       <i className={'bi '+(busy?'bi-hourglass-split':'bi-arrow-right')} aria-hidden="true"/>
+      </motion.button>
+      <p className="pt-8 text-center text-[11px] text-slate-400">Workspace pribadi untuk tim internal travel Anda.</p>
+     </form>
+    </section>
+   </motion.div>
+  </main>
+ );
 }
