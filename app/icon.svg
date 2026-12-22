@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>TravelDev</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#163991"/>
+      <stop offset=".55" stop-color="#1d4ed8"/>
+      <stop offset="1" stop-color="#168fea"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#sky)"/>
+  <path fill="#fff" transform="translate(33 31) rotate(45) scale(1.17)"
+    d="M0-21 Q4-20 4-11 V-5 L18 5 V9 L4 5 L3 14 L9 19 V21 L0 19 L-9 21 V19 L-3 14 L-4 5 L-18 9 V5 L-4-5 V-11 Q-4-20 0-21"/>
+</svg>
