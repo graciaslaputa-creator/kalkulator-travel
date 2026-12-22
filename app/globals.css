@@ -9,68 +9,79 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.button:hover:not(:disabled){transform:none}}
 @media(forced-colors:active){.card{border:1px solid CanvasText}.button.primary{background:Canvas;color:CanvasText}}
 
-/* Login */
+/* TravelDev login: brand, surfaces, type and interaction states. */
 .login-sky {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
+  --action: #1d4ed8;
+  --action-hover: #1e40af;
+  --focus: rgb(29 78 216 / 16%);
+  --ink: #10244a;
+  --secondary: #354b6a;
+  --muted: #526783;
+  --on-brand: #e1edff;
+  --glass-line: rgb(255 255 255 / 24%);
+  --field-line: #91a8c7;
+  --field-surface: rgb(246 250 255 / 80%);
+  --surface: rgb(222 237 255 / 89%);
+  color: var(--ink);
   background:
-    radial-gradient(ellipse 55% 70% at 4% 10%, #168fc5, transparent 80%),
-    radial-gradient(ellipse 48% 65% at 97% 92%, #127ca4, transparent 85%),
-    linear-gradient(130deg, #153e78, #07172f 68%, #123563);
-}
-.login-sky::before,
-.login-sky::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  width: 68vmax;
-  height: 34vmax;
-  border-radius: 50%;
-  transform: rotate(-32deg);
-  filter: blur(48px);
-}
-.login-sky::before {
-  top: -25vmax;
-  right: -10vmax;
-  background: #3969b6;
-}
-.login-sky::after {
-  bottom: -27vmax;
-  left: -5vmax;
-  background: #21bdda85;
+    radial-gradient(ellipse 68% 90% at 0% 0%, #629eff, transparent 78%),
+    radial-gradient(ellipse 65% 85% at 105% 105%, #5ab8ff, transparent 85%),
+    linear-gradient(132deg, #3059b2, #112f6a 62%, #2453ad);
 }
 .login-glass {
-  @apply border border-white/20 backdrop-blur-3xl;
-  background: linear-gradient(125deg, #a1ddff38, #0e2347eb 55%, #071630e8);
-  box-shadow: inset 0 1px 0 #ffffff26, 0 32px 90px #00144466;
+  @apply border border-white/60 backdrop-blur-3xl;
+  background: linear-gradient(125deg, #dbeaffbd, var(--surface) 52%, #d8eaffeb);
+  box-shadow: inset 0 1px 0 #ffffff70, 0 32px 90px #071d514d;
 }
 .login-mesh {
   background:
-    radial-gradient(ellipse at 105% -5%, #1588ae 0%, transparent 53%),
-    radial-gradient(ellipse at -10% 105%, #194a99, transparent 58%),
-    linear-gradient(145deg, #134b98, #123b78 60%, #075775);
-  box-shadow: inset 0 0 0 1px #ffffff30;
+    radial-gradient(ellipse at 105% -5%, #448ff2, transparent 54%),
+    radial-gradient(ellipse at -10% 110%, #2456c4, transparent 59%),
+    linear-gradient(150deg, #173e95, #123672 65%, #0c2859);
 }
+.login-logo {background: var(--on-brand); color: var(--action)}
+.login-inverse-muted, .login-pitch span {color: var(--on-brand)}
+.login-chip, .login-step {
+  border: 1px solid var(--glass-line);
+  background: rgb(255 255 255 / 9%);
+}
+.login-step {transition: background-color .2s}
+.login-step:hover {background: rgb(255 255 255 / 16%)}
 .login-pitch {
-  @apply mb-4 max-w-md text-[38px] leading-[1.16] font-bold tracking-tight text-balance;
+  @apply mb-4 text-[40px] leading-[1.12] font-bold tracking-tight;
 }
 .login-title {
   @apply mb-2 text-2xl font-bold tracking-tight sm:text-3xl;
 }
+.login-muted {color: var(--secondary)}
 .login-control + .login-control {margin-top:1.25rem}
 .login-field {
-  @apply w-full rounded-xl border border-slate-400/50 bg-white/5 px-12 py-3.5 text-base text-white sm:text-sm;
-  color-scheme: dark;
+  @apply w-full rounded-xl border px-12 py-3.5 text-base sm:text-sm;
+  background: var(--field-surface);
+  border-color: var(--field-line);
+  transition: background-color .18s, border-color .18s, box-shadow .18s;
 }
-.login-field::placeholder {color:#afbed4}
+.login-field::placeholder, .login-field + i, .login-eye {color: var(--muted)}
 .login-field:focus {
-  @apply border-cyan-300 outline-none;
+  background: #f8fbff;
+  border-color: var(--action);
+  box-shadow: 0 0 0 4px var(--focus);
+  outline: none;
 }
-.login-field + i {color:#b8cbe3}
-.login-field:focus + i, .login-control:focus-within label {color:#a5f3fc}
+.login-field:focus + i, .login-control:focus-within label, .login-eye:hover {color: var(--action)}
+.login-submit {
+  color: white;
+  background: var(--action);
+  box-shadow: 0 5px 14px var(--focus);
+  transition: background-color .18s, box-shadow .18s;
+}
+.login-submit:enabled:hover {
+  background: var(--action-hover);
+  box-shadow: 0 8px 20px var(--focus);
+}
+.login-sky button:focus-visible {outline-color: var(--action)}
 .login-error {
-  @apply mt-4 rounded-lg border border-rose-200/40 bg-rose-950/50 px-3 py-2 text-xs text-rose-100;
+  @apply mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-900;
 }
 @media (max-height: 640px) and (max-width: 639px) {
   .login-sky {padding: 0.5rem}
