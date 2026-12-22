@@ -15,9 +15,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   isolation: isolate;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 55% 70% at 4% 10%, #109ee7, transparent 80%),
-    radial-gradient(ellipse 48% 65% at 97% 92%, #0788d7, transparent 85%),
-    linear-gradient(130deg, #194bca, #091e62 68%, #102f91);
+    radial-gradient(ellipse 55% 70% at 4% 10%, #168fc5, transparent 80%),
+    radial-gradient(ellipse 48% 65% at 97% 92%, #127ca4, transparent 85%),
+    linear-gradient(130deg, #153e78, #07172f 68%, #123563);
 }
 .login-sky::before,
 .login-sky::after {
@@ -33,41 +33,50 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .login-sky::before {
   top: -25vmax;
   right: -10vmax;
-  background: #327aff;
+  background: #3969b6;
 }
 .login-sky::after {
   bottom: -27vmax;
   left: -5vmax;
-  background: #24dfff99;
+  background: #21bdda85;
 }
 .login-glass {
-  @apply border border-white/30 backdrop-blur-3xl;
-  background: linear-gradient(125deg, #ffffff38, #7cbaff1a 48%, #08255952);
-  box-shadow: inset 0 1px 0 #ffffff40, 0 32px 90px #00144466;
+  @apply border border-white/20 backdrop-blur-3xl;
+  background: linear-gradient(125deg, #a1ddff38, #0e2347eb 55%, #071630e8);
+  box-shadow: inset 0 1px 0 #ffffff26, 0 32px 90px #00144466;
 }
 .login-mesh {
   background:
-    radial-gradient(ellipse at 105% -5%, #38bdf8 0%, transparent 54%),
-    radial-gradient(ellipse at -10% 105%, #1d4ed8 5%, transparent 60%),
-    linear-gradient(145deg, #1d4ed8d9, #0265accc 60%, #0655acc9);
+    radial-gradient(ellipse at 105% -5%, #1588ae 0%, transparent 53%),
+    radial-gradient(ellipse at -10% 105%, #194a99, transparent 58%),
+    linear-gradient(145deg, #134b98, #123b78 60%, #075775);
   box-shadow: inset 0 0 0 1px #ffffff30;
 }
 .login-pitch {
-  @apply mb-3 text-4xl leading-tight font-bold tracking-tight text-balance;
+  @apply mb-4 max-w-md text-[38px] leading-[1.16] font-bold tracking-tight text-balance;
 }
 .login-title {
-  @apply mb-2 text-center text-2xl font-bold tracking-tight text-white;
+  @apply mb-2 text-2xl font-bold tracking-tight sm:text-3xl;
 }
+.login-control + .login-control {margin-top:1.25rem}
 .login-field {
-  @apply w-full rounded-xl border border-white/25 bg-white/10 px-4 py-3 text-base text-white transition-all sm:text-sm;
+  @apply w-full rounded-xl border border-slate-400/50 bg-white/5 px-12 py-3.5 text-base text-white sm:text-sm;
   color-scheme: dark;
 }
-.login-field::placeholder {
-  @apply text-blue-100/85;
-}
+.login-field::placeholder {color:#afbed4}
 .login-field:focus {
-  @apply border-sky-200 bg-white/15 ring-2 ring-sky-300/30 outline-none;
+  @apply border-cyan-300 outline-none;
 }
+.login-field + i {color:#b8cbe3}
+.login-field:focus + i, .login-control:focus-within label {color:#a5f3fc}
 .login-error {
   @apply mt-4 rounded-lg border border-rose-200/40 bg-rose-950/50 px-3 py-2 text-xs text-rose-100;
+}
+@media (max-height: 640px) and (max-width: 639px) {
+  .login-sky {padding: 0.5rem}
+  .login-glass > section {padding: 1rem}
+  .login-title {font-size: 1.25rem}
+  .login-title + p {margin-bottom: 1rem}
+  .login-control + .login-control {margin-top: 0.75rem}
+  .login-field {padding-block: 0.625rem}
 }
