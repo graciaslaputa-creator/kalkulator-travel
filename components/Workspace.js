@@ -65,26 +65,20 @@ export default function Workspace({user}){
     window.scrollTo(0, 0);
   }
   const navigation = [
-    ['calculator', T('Kalkulator Paket', 'Package calculator'), () => jump('calculator'), view === 'editor'],
-    ['folder2-open', T('Draft Saya', 'My drafts'), () => drafts(), view === 'drafts' && !history],
+    ['calculator', T('Kalkulator paket', 'Package calculator'), () => jump('calculator'), view === 'editor'],
+    ['folder2-open', T('Draft saya', 'My drafts'), () => drafts(), view === 'drafts' && !history],
     ['clock-history', T('Riwayat', 'History'), () => drafts(true), view === 'drafts' && history],
     ['sliders', T('Pengaturan', 'Settings'), () => jump('pricing')],
   ];
   const sidebar = (
     <nav className="td-sidebar">
-      <div className="flex items-center gap-2 text-xl font-bold tracking-tight">
+      <div className="td-brand">
         <Icon name="airplane-fill" className="rotate-45 text-blue-700" />
         TravelDev
-        <button
-          className="ml-auto lg:hidden"
-          aria-label={T('Tutup menu', 'Close menu')}
-          onClick={() => drawer.current.close()}
-        >
-          <Icon name="x-lg" />
-        </button>
+        <CloseButton label={T('Tutup menu', 'Close menu')} onClick={() => drawer.current.close()} />
       </div>
       <button
-        className="button primary my-8"
+        className="button primary my-6"
         disabled={busy}
         onClick={() => {
           drawer.current?.close();
@@ -93,9 +87,9 @@ export default function Workspace({user}){
         }}
       >
         <Icon name="plus-lg" />
-        {T('Paket Baru', 'New package')}
+        {T('Paket baru', 'New package')}
       </button>
-      <span className="td-caption mb-3 pl-3">Workspace</span>
+      <span className="td-caption mb-2 pl-3">Workspace</span>
       {navigation.map(([icon, label, click, active]) => (
         <button key={icon} className="td-link" aria-current={active ? 'page' : undefined} onClick={click}>
           <Icon name={icon} />
@@ -225,9 +219,7 @@ export default function Workspace({user}){
           <>
             <div className="section-heading">
               <h2>{selected.data.title || T('Paket tanpa judul', 'Untitled package')}</h2>
-              <button className="icon-button" aria-label={T('Tutup', 'Close')} onClick={() => actions.current.close()}>
-                <Icon name="x-lg" />
-              </button>
+              <CloseButton label={T('Tutup', 'Close')} onClick={() => actions.current.close()} />
             </div>
             <div className="flex justify-between gap-3">
               <button
@@ -264,7 +256,7 @@ export default function Workspace({user}){
           >
             <Icon name="list" />
           </button>
-          <strong className="mr-auto text-base lg:hidden">TravelDev</strong>
+          <strong className="mr-auto text-lg tracking-tight lg:hidden">TravelDev</strong>
           <label className="td-search">
             <Icon name="search" />
             <input
@@ -286,23 +278,19 @@ export default function Workspace({user}){
             <option value="id">Indonesia</option>
             <option value="en">English</option>
           </select>
-          <span className={'td-status ' + (dirty ? 'amber' : 'green')}>{status}</span>
+          <span className={'td-status max-lg:hidden! ' + (dirty ? 'amber' : 'green')}>{status}</span>
         </header>
         <div className="td-alerts">
           {error && (
             <div className="notice error" role="alert">
               {error}
-              <button aria-label={T('Tutup', 'Close')} onClick={() => setError('')}>
-                <Icon name="x-lg" />
-              </button>
+              <CloseButton label={T('Tutup', 'Close')} onClick={() => setError('')} />
             </div>
           )}
           {message && (
             <div className="notice success" role="status">
               {message}
-              <button aria-label={T('Tutup', 'Close')} onClick={() => setMessage('')}>
-                <Icon name="x-lg" />
-              </button>
+              <CloseButton label={T('Tutup', 'Close')} onClick={() => setMessage('')} />
             </div>
           )}
           {view === 'editor' && !validInput && (
@@ -318,12 +306,12 @@ export default function Workspace({user}){
           key={view}
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="grid min-w-0 grid-cols-1 gap-5"
+          className="grid min-w-0 grid-cols-1 gap-6"
         >
           {view === 'drafts' ? (
             <section className="card">
               <div className="section-heading">
-                <h1>{history ? T('Riwayat perubahan terakhir', 'Recently updated') : T('Draft Saya', 'My drafts')}</h1>
+                <h1>{history ? T('Riwayat perubahan terakhir', 'Recently updated') : T('Draft saya', 'My drafts')}</h1>
                 <button className="button" disabled={loading} onClick={refreshList}>
                   <Icon name="arrow-clockwise" />
                   {T('Muat ulang', 'Refresh')}
@@ -337,7 +325,10 @@ export default function Workspace({user}){
           ) : (
             <>
               <section>
-                <h1 className="mb-4">Quick Access</h1>
+                <div className="section-heading">
+                  <h1>{T('Akses cepat', 'Quick access')}</h1>
+                  <span className={'td-status lg:hidden! ' + (dirty ? 'amber' : 'green')}>{status}</span>
+                </div>
                 <div className="td-quick">
                   <button className="td-tile td-blue" onClick={() => jump('details')}>
                     <span className="td-glass">
@@ -365,9 +356,9 @@ export default function Workspace({user}){
                     <span className="td-icon">
                       <Icon name="cloud-arrow-down" />
                     </span>
-                    <strong>{T('Simpan & Ekspor', 'Save & export')}</strong>
+                    <strong>{T('Simpan & ekspor', 'Save & export')}</strong>
                     <button className="td-back" disabled={busy} onClick={save}>
-                      {busy ? T('Memproses…', 'Processing…') : T('Simpan Draft', 'Save draft')}
+                      {busy ? T('Memproses…', 'Processing…') : T('Simpan draft', 'Save draft')}
                     </button>
                     <button className="td-back mt-auto pt-2" onClick={() => jump('exports')}>
                       {T('Ekspor internal', 'Internal export')} ↓
@@ -379,7 +370,7 @@ export default function Workspace({user}){
                 <div className="section-heading">
                   <div>
                     <span className="section-label">01 / PACKAGE DETAILS</span>
-                    <h2>{T('Pelanggan & Perjalanan', 'Customer & trip')}</h2>
+                    <h2>{T('Pelanggan & perjalanan', 'Customer & trip')}</h2>
                   </div>
                   <i className="bi bi-person-vcard section-symbol" />
                 </div>
@@ -440,7 +431,7 @@ export default function Workspace({user}){
                     <span className="section-label">02 / Package Components</span>
                     <h2>{T('Rincian biaya / HPP', 'Cost breakdown / HPP')}</h2>
                   </div>
-                  <span className="td-caption">
+                  <span className="td-count">
                     {draft.items.length} {T('komponen', 'components')}
                   </span>
                 </div>
@@ -461,11 +452,10 @@ export default function Workspace({user}){
                         <span className={'td-icon ' + type}>
                           <Icon name={icons[type]} />
                         </span>
-                        <Icon name="plus-lg" />
+                        <span className="td-count">{count}</span>
+                        <Icon name="plus-lg" className="ml-auto" />
                       </span>
-                      <strong>
-                        {name} <span className="text-blue-600">({count})</span>
-                      </strong>
+                      <strong>{name}</strong>
                       <span>{cost}</span>
                     </button>
                   ))}
@@ -602,13 +592,13 @@ export default function Workspace({user}){
                   )}
                 </p>
                 <button className="button mb-4" disabled={busy} onClick={save}>
-                  {T('Simpan Draft', 'Save draft')}
+                  {T('Simpan draft', 'Save draft')}
                 </button>
                 <div className="section-heading">
-                  <h2>{T('Preview siap copy ke klien', 'Ready-to-copy client preview')}</h2>
+                  <h2>{T('Pratinjau penawaran', 'Ready-to-copy client preview')}</h2>
                   <button className="button primary" onClick={copy} disabled={!draft.items.length || !validInput}>
                     <i className="bi bi-clipboard" />
-                    Copy Text
+                    {T('Salin teks', 'Copy text')}
                   </button>
                 </div>
                 <div className="segmented" aria-label={T('Mode penawaran', 'Quote mode')}>
@@ -643,7 +633,7 @@ export default function Workspace({user}){
               </section>
               <section className="card internal-table">
                 <div className="section-heading">
-                  <h2>{T('Rekap HPP internal — seluruh rincian', 'Internal HPP — full breakdown')}</h2>
+                  <h2>{T('Rekap HPP internal', 'Internal HPP — full breakdown')}</h2>
                   <span className="badge green">INTERNAL</span>
                 </div>
                 <div className="table-scroll">
@@ -710,6 +700,16 @@ export default function Workspace({user}){
   );
 }
 
+function CloseButton({ label, onClick }) {
+  return (
+    <button type="button" className="td-close" aria-label={label} onClick={onClick}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    </button>
+  );
+}
+
 function Icon({ name, className = '' }) {
   return <i aria-hidden="true" className={'bi bi-' + name + ' ' + className} />;
 }
@@ -732,14 +732,16 @@ function Summary({ T, user, draft, result, price, categories, lang, busy, status
     <aside id="summary" className="td-summary">
       <div className="flex items-center gap-3">
         <span className="td-avatar">{(user.name || user.email).slice(0, 2).toUpperCase()}</span>
-        <b className="truncate text-base">Hi, {user.name || 'Travel team'}</b>
+        <b className="truncate text-base">
+          {T('Halo', 'Hi')}, {user.name || 'Travel team'}
+        </b>
         <span className="ml-auto text-lg text-blue-600" role="img" aria-label={status} title={status}>
           <Icon name={busy ? 'hourglass-split' : 'cloud'} />
         </span>
       </div>
       <div>
         <span className="section-label">Live Calculation</span>
-        <h2>{T('Hasil Perhitungan', 'Calculation results')}</h2>
+        <h2>{T('Hasil perhitungan', 'Calculation results')}</h2>
       </div>
       <div className="td-blue rounded-2xl p-5">
         <div className="flex items-center justify-between gap-2">
@@ -820,7 +822,7 @@ function Summary({ T, user, draft, result, price, categories, lang, busy, status
         </small>
         <button className="button" disabled={busy} onClick={save}>
           <Icon name="cloud-check" />
-          {T('Simpan Draft', 'Save draft')}
+          {T('Simpan draft', 'Save draft')}
         </button>
         <button
           className="button primary"
@@ -831,7 +833,7 @@ function Summary({ T, user, draft, result, price, categories, lang, busy, status
           }}
         >
           <Icon name="send" />
-          {T('Simpan & Kirim Penawaran', 'Save & send quote')}
+          {T('Simpan & kirim penawaran', 'Save & send quote')}
         </button>
       </div>
     </aside>
