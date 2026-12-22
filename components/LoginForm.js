@@ -5,7 +5,7 @@ export default function LoginForm({configured}){
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[showPassword,setShowPassword]=useState(false);
  async function submit(e){e.preventDefault();setBusy(true);setError('');const form=new FormData(e.currentTarget);try{const response=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:form.get('email'),password:form.get('password')})});const result=await response.json();if(!response.ok)throw new Error(result.error);window.location.assign('/');}catch(err){setError(err.message||'Login gagal.');setBusy(false);}}
  return (
-  <main className="login-sky flex min-h-screen items-center justify-center p-4 lg:p-8">
+  <main className="login-sky flex min-h-dvh items-center justify-center p-4 lg:p-8">
    <motion.div className="login-glass grid w-full max-w-lg grid-cols-1 overflow-hidden rounded-[28px] lg:min-h-[660px] lg:max-w-6xl lg:grid-cols-2"
     initial={{opacity:0,y:14}} animate={{opacity:1,y:0}} transition={{duration:0.45}}>
     <motion.section aria-label="Tentang TravelDev" initial="rest" whileHover="hover"
@@ -16,8 +16,8 @@ export default function LoginForm({configured}){
       </span>
       TravelDev
      </div>
-     <p className="pt-2 text-xs login-inverse-muted lg:hidden">Susun paket dan hitung HPP dalam satu tempat.</p>
-     <motion.svg aria-hidden="true" className="absolute right-6 top-7 hidden w-[42%] lg:block" viewBox="0 0 260 140" fill="none" color="currentColor"
+     <p className="pt-2 text-xs login-inverse-muted lg:hidden">Susun paket dan hitung HPP.</p>
+     <motion.svg aria-hidden="true" className="login-route absolute right-6 top-7 w-[42%]" viewBox="0 0 260 140" fill="none" color="currentColor"
       variants={{hover:{x:5,y:-4}}}>
       <path d="M15 110C98 134 154 63 108 63C62 63 107 142 214 34" stroke="currentColor" strokeOpacity=".75" strokeWidth="1.5" strokeDasharray="4 6"/>
       <circle cx="15" cy="110" r="4" fill="currentColor"/>
@@ -47,13 +47,13 @@ export default function LoginForm({configured}){
       ))}
      </ol>
     </motion.section>
-    <section className="flex flex-col justify-center px-5 py-8 sm:p-8 lg:p-14">
-     <form onSubmit={submit} className="mx-auto w-full max-w-sm" aria-busy={busy}>
+    <section className="login-panel flex min-w-0 flex-col justify-center px-5 py-8 sm:p-8 lg:p-14">
+     <form onSubmit={submit} className="mx-auto min-w-0 w-full max-w-sm" aria-busy={busy}>
       <h1 className="login-title">Selamat datang kembali</h1>
-      <p className="mb-7 text-sm login-muted">Gunakan email dan kata sandi akun TravelDev Anda.</p>
+      <p className="login-intro mb-7 text-sm login-muted">Gunakan email dan kata sandi akun TravelDev Anda.</p>
       {!configured&&<div className="mb-5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">Aplikasi siap dikonfigurasi. Isi MONGODB_URI dan AUTH_SECRET di environment server, lalu gunakan akun internal Anda.</div>}
-      <LoginField label="Email" icon="envelope" id="login-email" name="email" type="email" autoComplete="username" required maxLength={254} placeholder="nama@perusahaan.com"/>
-      <LoginField label="Kata sandi" icon="lock" id="login-password" name="password" type={showPassword?'text':'password'} autoComplete="current-password" required maxLength={128} placeholder="Masukkan kata sandi">
+      <LoginField label="Email" icon="envelope" id="login-email" name="email" type="email" enterKeyHint="next" autoComplete="username" required maxLength={254} placeholder="nama@perusahaan.com"/>
+      <LoginField label="Kata sandi" icon="lock" id="login-password" name="password" enterKeyHint="go" type={showPassword?'text':'password'} autoComplete="current-password" required maxLength={128} placeholder="Masukkan kata sandi">
        <motion.button type="button" whileTap={{scale:0.86}} className="absolute inset-y-0 right-0 grid w-12 place-items-center rounded-xl text-base login-eye" aria-label={showPassword?'Sembunyikan kata sandi':'Tampilkan kata sandi'} aria-pressed={showPassword} onClick={()=>setShowPassword(v=>!v)}>
         <motion.i key={String(showPassword)} initial={{opacity:0,scale:0.75}} animate={{opacity:1,scale:1}} className={'bi bi-eye'+(showPassword?'-slash':'')} aria-hidden="true"/>
        </motion.button>
@@ -69,7 +69,7 @@ export default function LoginForm({configured}){
         : <motion.i variants={{hover:{x:2}}} className="bi bi-box-arrow-in-right text-lg leading-none" aria-hidden="true"/>}
        <span aria-live="polite">{busy?'Sedang login…':'Login'}</span>
       </motion.button>
-      <p className="pt-6 text-center text-xs login-muted"><i className="bi bi-shield-lock mr-1.5" aria-hidden="true"/>Workspace pribadi untuk tim internal travel Anda.</p>
+      <p className="login-note pt-6 text-center text-xs login-muted"><i className="bi bi-shield-lock mr-1.5" aria-hidden="true"/>Workspace pribadi untuk tim internal travel Anda.</p>
      </form>
     </section>
    </motion.div>

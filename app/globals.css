@@ -83,11 +83,57 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .login-error {
   @apply mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-900;
 }
-@media (max-height: 640px) and (max-width: 639px) {
-  .login-sky {padding: 0.5rem}
-  .login-glass > section {padding: 1rem}
-  .login-title {font-size: 1.25rem}
-  .login-title + p {margin-bottom: 1rem}
+@media (width < 64rem) {
+  .login-sky {
+    --gutter: clamp(0.75rem, 4vw, 1.5rem);
+    padding: max(var(--gutter), env(safe-area-inset-top))
+      max(var(--gutter), env(safe-area-inset-right))
+      max(var(--gutter), env(safe-area-inset-bottom))
+      max(var(--gutter), env(safe-area-inset-left));
+  }
+  .login-glass {border-radius: 1.5rem}
+  .login-mesh {margin: 0.5rem 0.5rem 0; padding: clamp(1rem, 5vw, 1.5rem)}
+  .login-route {width: 30%; right: 1rem; top: 0.75rem; max-height: 3rem}
+  .login-panel {padding: clamp(1.25rem, 3.5dvh, 2rem) clamp(1rem, 5vw, 2rem)}
+  .login-title {font-size: clamp(1.25rem, 6vw, 1.75rem); line-height: 1.25; text-wrap: balance}
+  .login-note {text-wrap: balance}
+  .login-intro {margin-bottom: 1.25rem}
+  .login-control + .login-control {margin-top: 1rem}
+  .login-field {
+    min-width: 0;
+    font-size: 1rem;
+    padding-block: 0.75rem;
+    padding-left: 2.75rem;
+    scroll-margin-block: 3rem 5rem;
+  }
+  .login-field[type="email"] {padding-right: 0.75rem}
+  .login-submit {min-height: 3rem; margin-top: 1.25rem}
+  .login-error {overflow-wrap: anywhere}
+  .login-note {padding-top: 1.25rem}
+}
+@media (width < 64rem) and (height <= 40rem) {
+  .login-sky {--gutter: 0.5rem}
+  .login-panel, .login-mesh {padding: 1rem}
+  .login-intro {margin-bottom: 1rem}
   .login-control + .login-control {margin-top: 0.75rem}
   .login-field {padding-block: 0.625rem}
+  .login-note {padding-top: 0.75rem}
+  .login-submit {margin-top: 1rem; padding-block: 0.625rem}
+}
+@media (width < 64rem) and (height <= 31rem) {
+  .login-intro, .login-note {display: none}
+  .login-title {font-size: 1.25rem; margin-bottom: 0.75rem}
+  .login-control label {margin-bottom: 0.25rem}
+  .login-panel {padding-block: 0.75rem}
+  .login-mesh {padding-block: 0.5rem}
+  .login-mesh > p, .login-route {display: none}
+}
+@media (width < 34rem) and (height < 22.5rem) {
+  .login-mesh {display: none}
+}
+@media (34rem <= width < 64rem) and (height <= 31rem) {
+  .login-glass {max-width: 48rem; grid-template-columns: 34% minmax(0, 1fr)}
+  .login-mesh {margin: 0.5rem 0 0.5rem 0.5rem; padding: 1rem; justify-content: center}
+  .login-mesh > p {display: block; text-wrap: balance}
+  .login-panel {padding-inline: 1.25rem}
 }
