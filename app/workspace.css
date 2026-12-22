@@ -163,10 +163,13 @@ body:has(.td-drawer[open]) {
   @apply flex flex-wrap items-center gap-3 py-4 lg:flex-nowrap lg:py-6 xl:gap-4;
 }
 .td-search {
-  @apply order-last flex w-full min-w-0 items-center gap-3 rounded-xl border border-slate-100 bg-white px-4 text-slate-400 shadow-sm focus-within:ring-2 focus-within:ring-blue-500/20 lg:order-first lg:mr-auto lg:max-w-md;
+  @apply order-last flex w-full min-w-0 items-center gap-3 rounded-xl border border-slate-100 bg-white px-4 text-slate-400 shadow-sm focus-within:outline-2 focus-within:outline-blue-600 lg:order-first lg:mr-auto lg:max-w-md;
 }
 .td-search input {
-  @apply min-w-0 flex-1 py-3 text-base text-slate-800 outline-none placeholder:text-slate-500 sm:text-sm;
+  @apply min-w-0 flex-1 py-3 text-base text-slate-800 placeholder:text-slate-500 sm:text-sm;
+}
+.td-search input:focus {
+  outline: none;
 }
 .td-top select {
   @apply max-w-24 cursor-pointer text-sm font-semibold text-slate-600;
