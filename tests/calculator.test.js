@@ -85,3 +85,42 @@ test('schema rejects negative prices, fractional quantities, invalid dates, rate
 });
 test('CSV escaping protects formula-like text and quotes',()=>{assert.equal(csvCell('=SUM(A1:A2)'), '"\'=SUM(A1:A2)"');assert.equal(csvCell('A "quote"'), '"A ""quote"""');assert.equal(csvCell('plain'),'"plain"');});
 test('invalid exchange rates do not produce non-finite client totals',()=>{const d={...newDraft(),sgdRate:0,items:[make('ferry',{price:100000,pax:2})]};const r=calculate(d);assert(r.incomplete);assert.equal(r.perPax,null);assert(Number.isFinite(r.total));assert(!quoteText(d).includes('Infinity'));});
+
+test('gross up uses item, category and global margins in order, including explicit zero', () => {
+ const draft = draftSchema.parse({
+  ...newDraft(), currency:'IDR', pricingMethod:'grossUp', marginMode:'component', margin:20,
+  categoryMargins:{hotel:15, ferry:10, golf:null},
+  items:[
+   make('hotel',{weekdayPrice:850000}),
+   make('hotel',{weekdayPrice:820000,marginOverride:18}),
+   make('ferry',{price:900000}),
+   make('golf',{weekdayPrice:800000}),
+   make('transport',{price:500000,marginOverride:0}),
+  ],
+ });
+ const result = calculate(draft);
+ assert.deepEqual(result.rows.map(r=>r.appliedPercent),[15,18,10,20,0]);
+ assert.deepEqual(result.rows.map(r=>r.selling),[1000000,1000000,1000000,1000000,500000]);
+ assert.equal(result.profit,630000);
+ assert(Math.abs(result.actualMargin-14)<1e-10);
+ assert.deepEqual(exportRows(draft,'id')[1].slice(7),[18,180000]);
+ assert(!/profit|margin|gross up/i.test(quoteText(draft,'detail')));
+ draft.items[1].marginOverride=null;
+ assert.equal(calculate(draft).rows[1].appliedPercent,15);
+ draft.marginMode='global';
+ assert(calculate(draft).rows.every(r=>r.appliedPercent===20));
+ draft.marginMode='component';
+ draft.pricingMethod='markup';
+ assert.equal(calculate(draft).total,Math.round(result.cost*1.15));
+});
+
+test('invalid category or item margins prevent pricing and saving', () => {
+ for(const value of [-1,100,Infinity,NaN]){
+  for(const item of [true,false]){
+   const draft={...newDraft(),pricingMethod:'grossUp',marginMode:'component',
+    categoryMargins:{hotel:item?15:value},items:[make('hotel',{weekdayPrice:1000,marginOverride:item?value:null})]};
+   assert(!draftSchema.safeParse(draft).success);
+   assert(calculate(draft).pricingInvalid);
+  }
+ }
+});

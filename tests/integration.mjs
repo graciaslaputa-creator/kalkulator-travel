@@ -18,6 +18,13 @@ try{
  assert.equal((await request('/api/drafts')).status,401);
  assert.equal((await request('/api/auth/login',{method:'POST',origin:'https://attacker.example',body:{email:accounts[0].email,password}})).status,403);
  const cookieA=await login(accounts[0].email),cookieB=await login(accounts[1].email);
+ const settings={pricingMethod:'grossUp',marginMode:'component',categoryMargins:{hotel:17.25,ferry:10}};
+ const saveDefaults=(cookie,body)=>request('/api/pricing',{cookie,method:'PUT',body});
+ assert.equal((await saveDefaults(null,settings)).status,401);
+ assert.equal((await saveDefaults(cookieA,{...settings,categoryMargins:{hotel:100}})).status,400);
+ assert.equal((await saveDefaults(cookieA,settings)).status,200);
+ assert((await (await request('/',{cookie:cookieA})).text()).includes('17.25'));
+ assert(!(await (await request('/',{cookie:cookieB})).text()).includes('17.25'));
  const blank={...newDraft(),title:'Pending vendor',client:'Alice',pax:12,items:[newItem('hotel'),newItem('golf')]};
  let response=await request('/api/drafts',{cookie:cookieA,method:'POST',body:blank});assert.equal(response.status,201);const created=(await response.json()).draft;assert.equal(created.status,'draft');assert.equal(created.totals.missingPrices,2);
  const listA=await (await request('/api/drafts',{cookie:cookieA})).json();assert.equal(listA.drafts.length,1);
@@ -30,7 +37,7 @@ try{
  assert.equal((await request('/api/drafts/'+created._id,{cookie:cookieA,method:'PUT',body:{data:blank,version:1}})).status,409);
  response=await request('/api/drafts/'+created._id,{cookie:cookieA});assert.equal((await response.json()).draft.data.items[0].weekdayPrice,500000);
  assert.equal((await request('/api/drafts',{cookie:cookieA,method:'POST',body:{...blank,sgdRate:0}})).status,400);
- const page=await (await request('/',{cookie:cookieA})).text();assert(page.includes('Travel'));assert(page.includes('Susun paket perjalanan'));assert(!page.includes('Rp1.500.000'));
+ const page=await (await request('/',{cookie:cookieA})).text();assert(page.includes('Travel'));assert(page.includes('Akses cepat'));assert(!page.includes('Rp1.500.000'));
  assert.equal((await request('/api/auth/logout',{cookie:cookieA,method:'POST'})).status,200);
  assert.equal((await request('/api/drafts',{cookie:cookieA})).status,401);
  for(let i=0;i<11;i++){response=await request('/api/auth/login',{method:'POST',body:{email:'rate@example.test',password:'wrong'}});}assert.equal(response.status,429);

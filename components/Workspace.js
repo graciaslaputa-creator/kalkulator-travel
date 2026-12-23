@@ -3,24 +3,41 @@ import { useState,useEffect,useRef } from 'react';
 import { motion } from 'framer-motion';
 import { migrateDraft } from '../lib/migrations.js';
 import ItemCard,{Field} from './ItemCard.js';
-import { newDraft,newItem,draftSchema } from '../lib/schema.js';
-import { calculate,formatMoney,quoteText,labels,description,formula,tr } from '../lib/calculator.js';
+import { newDraft,newItem,draftSchema,pricingSchema } from '../lib/schema.js';
+import { calculate,formatMoney,quoteText,labels,description,formula,tr,usesComponentMargins } from '../lib/calculator.js';
 const icons={hotel:'building',ferry:'water',transport:'bus-front',golf:'flag'};
 export default function Workspace({user}){
- const [draft,setDraft]=useState(()=>newDraft()),[id,setId]=useState(null),[version,setVersion]=useState(0),[saved,setSaved]=useState(()=>JSON.stringify(newDraft())),[lang,setLang]=useState('id'),[view,setView]=useState('editor'),[list,setList]=useState([]),[loading,setLoading]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState(''),[mode,setMode]=useState('summary'),[search,setSearch]=useState('');
+ const [defaults, setDefaults] = useState(user.pricingDefaults);
+ const emptyPackage = () => ({ ...newDraft(), ...defaults });
+ const [draft,setDraft]=useState(()=>emptyPackage()),[id,setId]=useState(null),[version,setVersion]=useState(0),[saved,setSaved]=useState(()=>JSON.stringify(emptyPackage())),[lang,setLang]=useState('id'),[view,setView]=useState('editor'),[list,setList]=useState([]),[loading,setLoading]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState(''),[mode,setMode]=useState('summary'),[search,setSearch]=useState('');
  const quoteRef=useRef(null),T=(a,b)=>tr(lang,a,b),result=calculate(draft),dirty=JSON.stringify(draft)!==saved,validInput=draftSchema.safeParse(draft).success;
  useEffect(()=>{document.documentElement.lang=lang;},[lang]);
  useEffect(()=>{function warn(event){if(dirty){event.preventDefault();event.returnValue='';}}window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[dirty]);
  async function api(url,options={}){const response=await fetch(url,{...options,headers:{'Content-Type':'application/json',...options.headers}});const body=await response.json();if(!response.ok)throw new Error(body.error||T('Permintaan gagal.','Request failed.'));return body;}
  function change(key,value){setDraft(current=>({...current,[key]:value}));setMessage('');}
+ async function saveDefaults() {
+   setBusy(true);
+   setError('');
+   setMessage('');
+   try {
+     const settings = pricingSchema.parse(draft);
+     const response = await api('/api/pricing', { method: 'PUT', body: JSON.stringify(settings) });
+     setDefaults(response.pricingDefaults);
+     setMessage(T('Pengaturan harga tersimpan untuk paket baru.', 'Pricing saved for new packages.'));
+   } catch (err) {
+     setError(err.message);
+   } finally {
+     setBusy(false);
+   }
+ }
  function canLeave(){return !dirty||window.confirm(T('Ada perubahan belum disimpan. Lanjutkan tanpa menyimpan?','Unsaved changes will be lost. Continue?'));}
  async function refreshList(){setLoading(true);try{setList((await api('/api/drafts')).drafts);}catch(err){setError(err.message);}finally{setLoading(false);}}
  async function showDrafts(){setView('drafts');setError('');await refreshList();}
  async function save(){setBusy(true);setError('');setMessage('');const snapshot=structuredClone(draft);try{const parsed=draftSchema.safeParse(snapshot);if(!parsed.success)throw new Error(T('Periksa angka dan tanggal. Harga kosong diperbolehkan, angka negatif tidak.','Check numbers and dates. Blank prices are allowed; negative numbers are not.'));const body=await api(id?'/api/drafts/'+id:'/api/drafts',{method:id?'PUT':'POST',body:JSON.stringify(id?{data:parsed.data,version}:parsed.data)});setId(body.draft._id);setVersion(body.draft.version);setSaved(JSON.stringify(snapshot));setMessage(T('Draft tersimpan ke akun Anda.','Draft saved to your account.'));}catch(err){setError(err.message);}finally{setBusy(false);}}
  async function openDraft(docId){if(!canLeave())return;setBusy(true);setError('');try{const doc=(await api('/api/drafts/'+docId)).draft;const data=migrateDraft(doc.data);setDraft(data);setSaved(JSON.stringify(data));setId(doc._id);setVersion(doc.version);setView('editor');setMessage(T('Draft berhasil dimuat.','Draft loaded.'));}catch(err){setError(err.message);}finally{setBusy(false);}}
- function fresh(){if(!canLeave())return;const next=newDraft();next.preparedBy=user.name||'';setDraft(next);setSaved(JSON.stringify(next));setId(null);setVersion(0);setView('editor');setError('');setMessage('');}
+ function fresh(){if(!canLeave())return;const next=emptyPackage();next.preparedBy=user.name||'';setDraft(next);setSaved(JSON.stringify(next));setId(null);setVersion(0);setView('editor');setError('');setMessage('');}
  function add(type){const item=newItem(type);if('pax'in item)item.pax=draft.pax??1;if(type==='transport')item.days=draft.days??1;setDraft(d=>({...d,items:[...d.items,item]}));}
- async function removeDraft(doc){if(!window.confirm(T('Hapus draft ini secara permanen?','Permanently delete this draft?')))return;setBusy(true);try{await api('/api/drafts/'+doc._id,{method:'DELETE'});if(id===doc._id){const next=newDraft();setDraft(next);setSaved(JSON.stringify(next));setId(null);setVersion(0);}await refreshList();}catch(err){setError(err.message);}finally{setBusy(false);}}
+ async function removeDraft(doc){if(!window.confirm(T('Hapus draft ini secara permanen?','Permanently delete this draft?')))return;setBusy(true);try{await api('/api/drafts/'+doc._id,{method:'DELETE'});if(id===doc._id){const next=emptyPackage();setDraft(next);setSaved(JSON.stringify(next));setId(null);setVersion(0);}await refreshList();}catch(err){setError(err.message);}finally{setBusy(false);}}
  async function copy(){try{await navigator.clipboard.writeText(quoteText(draft,mode,lang));setMessage(T('Penawaran disalin.','Quotation copied.'));}catch{quoteRef.current?.focus();quoteRef.current?.select();setMessage(T('Tekan Ctrl+C / Command+C untuk menyalin teks yang dipilih.','Press Ctrl+C / Command+C to copy the selected text.'));}}
  async function exportFile(type){setBusy(true);setError('');try{if(!draftSchema.safeParse(draft).success)throw new Error(T('Periksa angka dan tanggal sebelum export.','Check numbers and dates before export.'));const module=await import('../lib/exports.js');await module[type](draft,lang);setMessage(T('File export disiapkan.','Export file prepared.'));}catch(err){setError(err.message||T('Export gagal.','Export failed.'));}finally{setBusy(false);}}
  async function logout(){if(!canLeave())return;setBusy(true);try{await api('/api/auth/logout',{method:'POST'});window.location.assign('/login');}catch(err){setError(err.message);setBusy(false);}}
@@ -469,6 +486,7 @@ export default function Workspace({user}){
                   row={result.rows[index]}
                   lang={lang}
                   currency={draft.currency}
+                  componentMargins={usesComponentMargins(draft)}
                   pricingInvalid={result.pricingInvalid}
                   onChange={(value) =>
                     setDraft((d) => ({ ...d, items: d.items.map((i) => (i.id === item.id ? value : i)) }))
@@ -504,7 +522,7 @@ export default function Workspace({user}){
                   </Field>
                   {draft.pricingMethod === 'grossUp' ? (
                     <Field
-                      label={T('Target margin (%)', 'Target margin (%)')}
+                      label={T('Margin global (%)', 'Global margin (%)')}
                       type="number"
                       min="0"
                       max="99.99"
@@ -540,6 +558,43 @@ export default function Workspace({user}){
                     onChange={(v) => change('myrRate', v ?? 0)}
                   />
                 </div>
+                {draft.pricingMethod === 'grossUp' && (
+                  <div className="mt-5 rounded-xl border border-blue-100 bg-blue-50/60 p-4">
+                    <div className="segmented flex-wrap" role="group" aria-label={T('Penerapan margin', 'Margin scope')}>
+                      {['global', 'component'].map(scope => {
+                        const active = (draft.marginMode ?? 'global') === scope;
+                        return (
+                          <button type="button" key={scope} aria-pressed={active}
+                            className={active ? 'active' : ''}
+                            onClick={() => change('marginMode', scope)}>
+                            {scope === 'global' ? 'Global' : T('Per komponen', 'By component')}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {usesComponentMargins(draft) ? (
+                      <>
+                        <p className="hint">
+                          {T('Kosongkan untuk mengikuti margin global. Untuk tarif khusus, isi margin di kartu layanan.',
+                            'Leave blank to use the global margin. Set individual margins on service cards.')}
+                        </p>
+                        <div className="form-grid mt-4">
+                          {categories.map(({ type, name }) => (
+                            <Field key={type} label={name + ' (%)'} type="number" min="0" max="99.99" step="any"
+                              value={draft.categoryMargins?.[type]} placeholder={String(draft.margin ?? '')}
+                              onChange={v => change('categoryMargins', { ...draft.categoryMargins, [type]: v })} />
+                          ))}
+                        </div>
+                      </>
+                    ) : (
+                      <p className="hint">{T('Semua layanan mengikuti margin global.', 'All services use the global margin.')}</p>
+                    )}
+                  </div>
+                )}
+                <button type="button" className="td-back mt-4" onClick={saveDefaults}
+                  disabled={busy || !pricingSchema.safeParse(draft).success}>
+                  <Icon name="bookmark" /> {T('Simpan sebagai pengaturan harga paket baru', 'Save pricing defaults for new packages')}
+                </button>
                 <p className="hint">
                   {draft.pricingMethod === 'grossUp'
                     ? T(
@@ -548,8 +603,8 @@ export default function Workspace({user}){
                       )
                     : T('Harga jual = modal × (1 + markup / 100).', 'Selling price = cost × (1 + markup / 100).')}{' '}
                   {T(
-                    'Modal diisi pada rincian komponen dalam IDR. Metode ini berlaku untuk seluruh komponen paket.',
-                    'Enter component costs in IDR. This method applies to all package components.',
+                    'Margin khusus item hanya berlaku untuk paket ini.',
+                    'Individual overrides apply only to this package.',
                   )}
                 </p>
                 {result.pricingInvalid && (
@@ -716,16 +771,15 @@ function Icon({ name, className = '' }) {
 
 function Summary({ T, user, draft, result, price, categories, lang, busy, status, save, jump }) {
   const gross = draft.pricingMethod === 'grossUp';
-  const margin =
-    result.total > 0 && result.profit != null ? Math.max(0, (result.profit / (result.total * result.rate)) * 100) : 0;
+  const margin = result.actualMargin ?? 0;
   const metrics = [
     ['wallet2', T('Total jual', 'Total selling'), formatMoney(result.total, draft.currency, lang)],
     ['layers', T('Total modal / HPP', 'Total cost / HPP'), formatMoney(result.cost, 'IDR', lang)],
     ['graph-up-arrow', 'Profit (IDR)', formatMoney(result.profit, 'IDR', lang)],
     [
       'percent',
-      gross ? T('Margin gross up', 'Gross up margin') : 'Markup',
-      ((gross ? draft.margin : draft.markup) ?? '—') + '%',
+      gross ? T('Margin aktual', 'Actual margin') : 'Markup',
+      gross ? (result.actualMargin == null ? '—' : margin.toFixed(2) + '%') : (draft.markup ?? '—') + '%',
     ],
   ];
   return (
@@ -750,7 +804,7 @@ function Summary({ T, user, draft, result, price, categories, lang, busy, status
           </span>
           <div
             className="td-ring"
-            style={{ '--margin': margin + '%' }}
+            style={{ '--margin': Math.max(0, margin) + '%' }}
             aria-label={'Profit ' + margin.toFixed(1) + '%'}
           >
             <span>{result.total > 0 ? margin.toFixed(1) + '%' : '—'}</span>
