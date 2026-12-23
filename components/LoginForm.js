@@ -1,9 +1,34 @@
 'use client';
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 export default function LoginForm({configured}){
- const [busy,setBusy]=useState(false),[error,setError]=useState(''),[showPassword,setShowPassword]=useState(false);
- async function submit(e){e.preventDefault();setBusy(true);setError('');const form=new FormData(e.currentTarget);try{const response=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:form.get('email'),password:form.get('password')})});const result=await response.json();if(!response.ok)throw new Error(result.error);window.location.assign('/');}catch(err){setError(err.message||'Login gagal.');setBusy(false);}}
+ const router = useRouter();
+ const [status, setStatus] = useState('');
+ const [error, setError] = useState('');
+ const [showPassword, setShowPassword] = useState(false);
+ const busy = Boolean(status);
+ async function submit(e) {
+   e.preventDefault();
+   if (busy) return;
+   setStatus('Sedang login…');
+   setError('');
+   const form = new FormData(e.currentTarget);
+   try {
+     const response = await fetch('/api/auth/login', {
+       method: 'POST',
+       headers: { 'Content-Type': 'application/json' },
+       body: JSON.stringify({ email: form.get('email'), password: form.get('password') }),
+     });
+     const result = await response.json();
+     if (!response.ok) throw new Error(result.error);
+     setStatus('Membuka kalkulator…');
+     router.replace('/');
+   } catch (err) {
+     setError(err.message || 'Login gagal.');
+     setStatus('');
+   }
+ }
  return (
   <main className="login-sky flex min-h-dvh items-center justify-center p-4 lg:p-8">
    <motion.div className="login-glass grid w-full max-w-lg grid-cols-1 overflow-hidden rounded-[28px] lg:min-h-[660px] lg:max-w-6xl lg:grid-cols-2"
@@ -67,7 +92,7 @@ export default function LoginForm({configured}){
        {busy
         ? <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white"/>
         : <motion.i variants={{hover:{x:2}}} className="bi bi-box-arrow-in-right text-lg leading-none" aria-hidden="true"/>}
-       <span aria-live="polite">{busy?'Sedang login…':'Login'}</span>
+       <span aria-live="polite">{status || 'Login'}</span>
       </motion.button>
       <p className="login-note pt-6 text-center text-xs login-muted"><i className="bi bi-shield-lock mr-1.5" aria-hidden="true"/>Workspace pribadi untuk tim internal travel Anda.</p>
      </form>

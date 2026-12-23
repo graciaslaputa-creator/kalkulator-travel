@@ -40,6 +40,12 @@ try{
  const page=await (await request('/',{cookie:cookieA})).text();assert(page.includes('Travel'));assert(page.includes('Akses cepat'));assert(!page.includes('Rp1.500.000'));
  assert.equal((await request('/api/auth/logout',{cookie:cookieA,method:'POST'})).status,200);
  assert.equal((await request('/api/drafts',{cookie:cookieA})).status,401);
+ await db.collection('users').updateOne({_id:accounts[1]._id},{$set:{disabled:true}});
+ assert.equal((await request('/api/drafts',{cookie:cookieB})).status,401);
+ await db.collection('users').updateOne({_id:accounts[1]._id},{$set:{disabled:false}});
+ assert.equal((await request('/api/drafts',{cookie:cookieB})).status,200);
+ await db.collection('sessions').updateOne({userId:accounts[1]._id},{$set:{expiresAt:new Date(0)}});
+ assert.equal((await request('/api/drafts',{cookie:cookieB})).status,401);
  for(let i=0;i<11;i++){response=await request('/api/auth/login',{method:'POST',body:{email:'rate@example.test',password:'wrong'}});}assert.equal(response.status,429);
  console.log('PASS: production HTTP login, secure cookie, CSRF origin checks, draft save/reload, incomplete pricing, account isolation, conflict checks, logout revocation and login throttling.');
 }finally{app.kill('SIGTERM');await new Promise(resolve=>{if(app.exitCode!==null)resolve();else app.once('exit',resolve);});await client.close();await server.stop();}
