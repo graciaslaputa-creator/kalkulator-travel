@@ -29,7 +29,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     linear-gradient(132deg, #3059b2, #112f6a 62%, #2453ad);
 }
 .login-glass {
-  @apply border border-white/60 backdrop-blur-3xl;
+  @apply border border-white/60;
   background: linear-gradient(125deg, #dbeaffbd, var(--surface) 52%, #d8eaffeb);
   box-shadow: inset 0 1px 0 #ffffff70, 0 32px 90px #071d514d;
 }
@@ -45,7 +45,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   border: 1px solid var(--glass-line);
   background: rgb(255 255 255 / 9%);
 }
-.login-step {transition: background-color .2s}
+.login-step {transition: background-color .2s, transform .2s}
+.login-route, .login-route g, .login-eye, .login-submit i {transition: transform .2s}
+@media (hover: hover) {
+  .login-mesh:hover .login-route {transform: translate(5px, -4px)}
+  .login-mesh:hover .login-route g {transform: translate(7px, -5px)}
+  .login-step:hover {transform: translateY(-4px)}
+  .login-submit:enabled:hover {transform: translateY(-2px)}
+  .login-submit:enabled:hover i {transform: translateX(2px)}
+}
+.login-eye:active {transform: scale(.86)}
+.login-submit:enabled:active {transform: scale(.98)}
 .login-step:hover {background: rgb(255 255 255 / 16%)}
 .login-pitch {
   @apply mb-4 text-[40px] leading-[1.12] font-bold tracking-tight;
@@ -73,13 +83,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   color: white;
   background: var(--action);
   box-shadow: 0 5px 14px var(--focus);
-  transition: background-color .18s, box-shadow .18s;
+  transition: background-color .18s, box-shadow .18s, transform .18s;
 }
 .login-submit:enabled:hover {
   background: var(--action-hover);
   box-shadow: 0 8px 20px var(--focus);
 }
 .login-sky button:focus-visible {outline-color: var(--action)}
+@keyframes login-wait {
+  from {display: none}
+  to {display: block}
+}
+.login-wait {animation: login-wait 0s 5s backwards}
 .login-error {
   @apply mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-900;
 }

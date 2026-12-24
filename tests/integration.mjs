@@ -15,6 +15,11 @@ try{
  let ready=false;for(let i=0;i<80;i++){try{const r=await fetch(base+'/login');if(r.ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,250));}assert(ready,'Application failed to start: '+output);
  async function request(path,{cookie,method='GET',body,origin=base}={}){const response=await fetch(base+path,{method,headers:{...(cookie?{Cookie:cookie}:{}),...(method!=='GET'?{Origin:origin,'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});return response;}
  async function login(email){const r=await request('/api/auth/login',{method:'POST',body:{email,password}});assert.equal(r.status,200);const cookie=r.headers.get('set-cookie');assert(cookie.includes('HttpOnly'));assert(cookie.includes('SameSite=lax'));assert(cookie.includes('Secure'));return cookie.split(';')[0];}
+ const loginHTML=await (await request('/login')).text();
+ assert.match(loginHTML,/<form [^>]*method="post"/);
+ assert.match(loginHTML,/<button [^>]*login-submit[^>]*disabled/);
+ assert.match(loginHTML,/<h2 class="login-pitch">/);
+ assert.doesNotMatch(loginHTML,/<div class="login-glass[^>]*opacity:0/);
  assert.equal((await request('/api/drafts')).status,401);
  assert.equal((await request('/api/auth/login',{method:'POST',origin:'https://attacker.example',body:{email:accounts[0].email,password}})).status,403);
  const cookieA=await login(accounts[0].email),cookieB=await login(accounts[1].email);
@@ -38,6 +43,8 @@ try{
  response=await request('/api/drafts/'+created._id,{cookie:cookieA});assert.equal((await response.json()).draft.data.items[0].weekdayPrice,500000);
  assert.equal((await request('/api/drafts',{cookie:cookieA,method:'POST',body:{...blank,sgdRate:0}})).status,400);
  const page=await (await request('/',{cookie:cookieA})).text();assert(page.includes('Travel'));assert(page.includes('Akses cepat'));assert(!page.includes('Rp1.500.000'));
+ assert.equal(page.match(/class="td-icon ferry"><svg/g)?.length,2);
+ assert(page.includes('Mata uang jual') && page.includes('Metode harga jual'));
  assert.equal((await request('/api/auth/logout',{cookie:cookieA,method:'POST'})).status,200);
  assert.equal((await request('/api/drafts',{cookie:cookieA})).status,401);
  await db.collection('users').updateOne({_id:accounts[1]._id},{$set:{disabled:true}});

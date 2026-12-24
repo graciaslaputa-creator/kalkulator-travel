@@ -1,11 +1,11 @@
 'use client';
 import { useState,useEffect,useRef } from 'react';
-import { motion } from 'framer-motion';
+import MotionProvider from './MotionProvider.js';
 import { migrateDraft } from '../lib/migrations.js';
 import ItemCard,{Field} from './ItemCard.js';
 import { newDraft,newItem,draftSchema,pricingSchema } from '../lib/schema.js';
 import { calculate,formatMoney,quoteText,labels,description,formula,tr,usesComponentMargins } from '../lib/calculator.js';
-const icons={hotel:'building',ferry:'water',transport:'bus-front',golf:'flag'};
+import ServiceIcon from './ServiceIcon.js';
 export default function Workspace({user}){
  const [defaults, setDefaults] = useState(user.pricingDefaults);
  const emptyPackage = () => ({ ...newDraft(), ...defaults });
@@ -49,7 +49,7 @@ export default function Workspace({user}){
   useEffect(() => {
     refreshList();
   }, [version]);
-  const categories = Object.keys(icons).map((type) => {
+  const categories = Object.keys(labels[lang]).map((type) => {
     const rows = result.rows.filter((row) => row.type === type);
     return {
       type,
@@ -319,12 +319,7 @@ export default function Workspace({user}){
             </div>
           )}
         </div>
-        <motion.div
-          key={view}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="grid min-w-0 grid-cols-1 gap-6"
-        >
+        <div key={view} className="grid min-w-0 grid-cols-1 gap-6">
           {view === 'drafts' ? (
             <section className="card">
               <div className="section-heading">
@@ -467,7 +462,7 @@ export default function Workspace({user}){
                     >
                       <span className="flex items-center justify-between">
                         <span className={'td-icon ' + type}>
-                          <Icon name={icons[type]} />
+                          <ServiceIcon type={type} />
                         </span>
                         <span className="td-count">{count}</span>
                         <Icon name="plus-lg" className="ml-auto" />
@@ -478,22 +473,24 @@ export default function Workspace({user}){
                   ))}
                 </div>
               </section>
-              {draft.items.map((item, index) => (
-                <ItemCard
-                  index={index}
-                  key={item.id}
-                  item={item}
-                  row={result.rows[index]}
-                  lang={lang}
-                  currency={draft.currency}
-                  componentMargins={usesComponentMargins(draft)}
-                  pricingInvalid={result.pricingInvalid}
-                  onChange={(value) =>
-                    setDraft((d) => ({ ...d, items: d.items.map((i) => (i.id === item.id ? value : i)) }))
-                  }
-                  onRemove={() => setDraft((d) => ({ ...d, items: d.items.filter((i) => i.id !== item.id) }))}
-                />
-              ))}
+              <MotionProvider>
+                {draft.items.map((item, index) => (
+                  <ItemCard
+                    index={index}
+                    key={item.id}
+                    item={item}
+                    row={result.rows[index]}
+                    lang={lang}
+                    currency={draft.currency}
+                    componentMargins={usesComponentMargins(draft)}
+                    pricingInvalid={result.pricingInvalid}
+                    onChange={(value) =>
+                      setDraft((d) => ({ ...d, items: d.items.map((i) => (i.id === item.id ? value : i)) }))
+                    }
+                    onRemove={() => setDraft((d) => ({ ...d, items: d.items.filter((i) => i.id !== item.id) }))}
+                  />
+                ))}
+              </MotionProvider>
               <section className="card">
                 <div className="section-heading">
                   <h2>{T('Draft terbaru', 'Recent drafts')}</h2>
@@ -739,7 +736,7 @@ export default function Workspace({user}){
               </section>
             </>
           )}
-        </motion.div>
+        </div>
       </main>
       <Summary {...{ T, user, draft, result, price, categories, lang, busy, status, save, jump }} />
       <button className="td-mobile" onClick={() => document.getElementById('summary').scrollIntoView()}>
@@ -843,7 +840,7 @@ function Summary({ T, user, draft, result, price, categories, lang, busy, status
         {categories.map(({ type, name, cost, missing }) => (
           <div key={type} className="td-row">
             <span className={'td-icon ' + type}>
-              <Icon name={icons[type]} />
+              <ServiceIcon type={type} />
             </span>
             <span>
               {name}

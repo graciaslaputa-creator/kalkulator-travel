@@ -123,15 +123,13 @@ body:has(.td-drawer[open]) {
 }
 .td-avatar,
 .td-icon,
-.td-glass,
-.item-icon {
+.td-glass {
   @apply inline-grid size-9 shrink-0 place-items-center rounded-xl text-base;
 }
 .td-avatar {
   @apply rounded-full bg-blue-100 text-xs font-bold text-blue-700;
 }
-.td-icon,
-.item-icon {
+.td-icon {
   @apply bg-blue-50 text-blue-700;
 }
 .td-icon.ferry {
@@ -172,7 +170,7 @@ body:has(.td-drawer[open]) {
   outline: none;
 }
 .td-top select {
-  @apply max-w-24 cursor-pointer text-sm font-semibold text-slate-600;
+  @apply min-h-11 rounded-xl bg-white py-2 pl-3 text-sm font-semibold text-slate-700;
 }
 .td-status,
 .badge {
@@ -283,6 +281,67 @@ button.td-tile:hover,
 .quote:focus {
   @apply border-blue-500 bg-white ring-2 ring-blue-500/20 outline-none;
 }
+.td-dashboard :is(.field, .td-top) select {
+  appearance: none;
+  cursor: pointer;
+  padding-right: 2.5rem;
+  border: 1px solid #d6e1ef;
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 20 20'%3E%3Cpath d='m5 7.5 5 5 5-5' stroke='%231d4ed8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E");
+  background-position: right .75rem center;
+  background-repeat: no-repeat;
+}
+.td-dashboard select:enabled:hover {border-color: #93bafa}
+.td-dashboard :is(.field, .td-top) select:focus {
+  @apply border-blue-500 bg-white ring-2 ring-blue-500/20 outline-none;
+}
+@supports (appearance: base-select) and selector(::picker(select)) {
+  .td-dashboard :is(.field, .td-top) select,
+  .td-dashboard select::picker(select) {
+    appearance: base-select;
+  }
+  .td-dashboard :is(.field, .td-top) select {
+    display: flex;
+    align-items: center;
+    white-space: normal;
+    background-image: none;
+    padding-right: .85rem;
+    gap: .75rem;
+  }
+  .td-dashboard select::picker-icon,
+  .td-summary summary::after {
+    content: "";
+    width: .55rem;
+    height: .55rem;
+    flex: none;
+    margin: -.25rem .15rem 0 auto;
+    border: solid #1d4ed8;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    transition: transform .16s;
+  }
+  .td-dashboard select:open::picker-icon,
+  .td-summary details[open] summary::after {transform: translateY(.25rem) rotate(225deg)}
+  .td-dashboard select::picker(select) {
+    @apply rounded-xl border border-blue-100 bg-white p-1 shadow-xl;
+    margin-block: .3rem;
+    max-width: calc(100vw - 2rem);
+  }
+  .td-dashboard option {
+    @apply flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-700;
+    white-space: normal;
+  }
+  .td-dashboard option:is(:hover, :focus-visible) {background: #f1f5f9}
+  .td-dashboard option:checked {@apply bg-blue-50 font-semibold text-blue-700}
+  .td-dashboard option::checkmark {order: 1; margin-left: auto}
+  .td-summary summary {@apply flex min-h-11 items-center gap-2 rounded-xl bg-slate-50 px-3 font-semibold}
+}
+@media (forced-colors: active) {
+  .td-dashboard :is(.field, .td-top) select {
+    appearance: auto;
+    background-image: none;
+  }
+}
 .field textarea {
   min-height: 8rem;
 }
@@ -300,6 +359,25 @@ button.td-tile:hover,
 }
 .check-label {
   @apply mb-2 flex items-center gap-2 text-sm;
+}
+.item-card h3 {container-type: inline-size}
+.service-toggle {
+  @apply flex min-h-11 w-full min-w-0 items-center gap-2 rounded-xl text-left;
+}
+.service-toggle .bi-chevron-down {
+  @apply grid size-8 shrink-0 place-items-center rounded-lg text-sm text-blue-700 transition-transform;
+}
+.service-toggle:hover .bi-chevron-down {background: #eff6ff}
+.service-toggle[aria-expanded="true"] .bi-chevron-down {transform: rotate(180deg)}
+@container (width < 22rem) {
+  .service-toggle {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    row-gap: .25rem;
+  }
+  .service-toggle .td-icon {grid-row: 1 / 3}
+  .service-toggle .badge {grid-area: 2 / 2 / 3 / 4; justify-self: start; white-space: normal}
+  .service-toggle .bi-chevron-down {grid-area: 1 / 3}
 }
 .item-total,
 .conversion > div {

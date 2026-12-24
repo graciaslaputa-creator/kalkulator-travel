@@ -1,12 +1,40 @@
 'use client';
+import { useId, useState } from 'react';
 import { motion } from 'framer-motion';
 import { labels,formatMoney,tr } from '../lib/calculator.js';
-const icons={hotel:'building',ferry:'water',transport:'bus-front',golf:'flag'};
+import ServiceIcon from './ServiceIcon.js';
 export function Field({label,value,onChange,type='text',children,...rest}){return <label className="field"><span>{label}</span>{children||<input type={type} value={value??''} onChange={e=>onChange(type==='number'?(e.target.value===''?null:Number(e.target.value)):e.target.value)} {...rest}/>}</label>;}
 export default function ItemCard({index,item,row,onChange,onRemove,lang,currency,componentMargins,pricingInvalid}){
  const T=(id,en)=>tr(lang,id,en),set=(key,value)=>onChange({...item,[key]:value}),number=(key,label,extra={})=><Field key={key} label={label} type="number" min="0" step="1" value={item[key]} onChange={v=>set(key,v)} {...extra}/>;
  const select=(key,label,options)=><Field label={label}><select value={item[key]} onChange={e=>set(key,e.target.value)}>{options.map(([v,name])=><option key={v} value={v}>{name}</option>)}</select></Field>;
- return <motion.article id={"item-"+index} initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} className="card item-card"><div className="section-heading"><h3><span className="item-icon"><i className={'bi bi-'+icons[item.type]}/></span>{labels[lang][item.type]}</h3><div className="flex items-center gap-2"><span className={'badge '+(row.incomplete?'amber':'green')}>{row.priceMissing?T('Belum ada harga','No price yet'):row.quantityMissing?T('Jumlah belum lengkap','Quantity incomplete'):T('Terisi','Priced')}</span><button type="button" className="icon-button danger" title={T('Hapus komponen','Remove component')} aria-label={T('Hapus komponen','Remove component')} onClick={onRemove}><i className="bi bi-trash"/></button></div></div>
+ const [expanded, setExpanded] = useState(true);
+ const panelId = useId();
+ const status = row.priceMissing ? T('Belum ada harga','No price yet')
+   : row.quantityMissing ? T('Jumlah belum lengkap','Quantity incomplete') : T('Terisi','Priced');
+ return <motion.article id={"item-"+index} initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} className="card item-card">
+  <div className="flex items-center gap-3">
+   <h3 className="min-w-0 flex-1">
+    <button type="button" className="service-toggle" aria-expanded={expanded} aria-controls={panelId}
+      onClick={() => setExpanded(open => !open)}>
+     <span className={'td-icon '+item.type}><ServiceIcon type={item.type}/></span>
+     <span className="min-w-0 flex-1">
+      {labels[lang][item.type]}
+      {!expanded && item.name && <small className="block truncate font-normal text-slate-600">{item.name}</small>}
+     </span>
+     <span className={'badge '+(row.incomplete?'amber':'green')}>{status}</span>
+     <i className="bi bi-chevron-down" aria-hidden="true"/>
+    </button>
+   </h3>
+   <button type="button" className="icon-button danger" title={T('Hapus komponen','Remove component')}
+     aria-label={T('Hapus komponen','Remove component')} onClick={onRemove}>
+    <i className="bi bi-trash" aria-hidden="true"/>
+   </button>
+  </div>
+  {!expanded && <div className="item-total">
+    <span>{T('Subtotal harga jual','Selling subtotal')}</span>
+    <strong>{formatMoney(pricingInvalid ? null : row.selling,currency,lang)}</strong>
+  </div>}
+  <div id={panelId} hidden={!expanded}>
  <p className="hint">{T('Isi harga modal vendor dalam IDR. Harga jual dihitung dari metode harga jual paket.','Enter vendor costs in IDR. Selling prices use the package pricing method.')}</p>
  <div className="form-grid"><Field label={T(item.type==='golf'?'Nama lapangan / course':'Nama vendor / layanan',item.type==='golf'?'Course name':'Vendor / service name')} value={item.name} onChange={v=>set('name',v)} placeholder={T('Boleh diisi nanti','Can be filled later')}/>
  {['hotel','golf'].includes(item.type)&&<>{select('dayType',T('Pilihan tarif','Rate type'),[['weekday','Weekday'],['weekend','Weekend']])}{number('weekdayPrice',T('Tarif weekday (IDR)','Weekday rate (IDR)'),{step:'any'})}{number('weekendPrice',T('Tarif weekend (IDR)','Weekend rate (IDR)'),{step:'any'})}</>}
@@ -27,5 +55,6 @@ export default function ItemCard({index,item,row,onChange,onRemove,lang,currency
    <span>{T('Laba','Profit')}{componentMargins && !pricingInvalid && ' · Gross up '+row.appliedPercent+'%'}</span>
    <strong>{formatMoney(row.profit,'IDR',lang)}</strong>
  </div>
+  </div>
  </motion.article>;
 }
