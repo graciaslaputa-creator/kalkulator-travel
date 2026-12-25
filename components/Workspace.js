@@ -1,5 +1,7 @@
 'use client';
-import { useState,useEffect,useRef } from 'react';
+import AdminPanel from './AdminPanel.js';
+import SessionGuard from './SessionGuard.js';
+import { useState,useEffect,useRef,useCallback } from 'react';
 import MotionProvider from './MotionProvider.js';
 import { migrateDraft } from '../lib/migrations.js';
 import ItemCard,{Field} from './ItemCard.js';
@@ -12,8 +14,20 @@ export default function Workspace({user}){
  const [draft,setDraft]=useState(()=>emptyPackage()),[id,setId]=useState(null),[version,setVersion]=useState(0),[saved,setSaved]=useState(()=>JSON.stringify(emptyPackage())),[lang,setLang]=useState('id'),[view,setView]=useState('editor'),[list,setList]=useState([]),[loading,setLoading]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState(''),[mode,setMode]=useState('summary'),[search,setSearch]=useState('');
  const quoteRef=useRef(null),T=(a,b)=>tr(lang,a,b),result=calculate(draft),dirty=JSON.stringify(draft)!==saved,validInput=draftSchema.safeParse(draft).success;
  useEffect(()=>{document.documentElement.lang=lang;},[lang]);
- useEffect(()=>{function warn(event){if(dirty){event.preventDefault();event.returnValue='';}}window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[dirty]);
- async function api(url,options={}){const response=await fetch(url,{...options,headers:{'Content-Type':'application/json',...options.headers}});const body=await response.json();if(!response.ok)throw new Error(body.error||T('Permintaan gagal.','Request failed.'));return body;}
+ useEffect(()=>{function warn(event){if(dirty&&!leaving.current){event.preventDefault();event.returnValue='';}}window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[dirty]);
+ const leaving = useRef(false);
+ const failedDraft = useRef(null);
+ const saving = useRef(false);
+ const expire = useCallback(() => {
+   if (leaving.current) return;
+   leaving.current = true;
+   document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
+   document.body.style.visibility = 'hidden';
+   window.location.replace('/login');
+ }, []);
+ async function api(url,options={}){const response=await fetch(url,{...options,headers:{'Content-Type':'application/json',...options.headers,'X-Workspace-User':user.id}});
+ if(response.status===401) expire();
+ const body=await response.json();if(!response.ok)throw new Error(body.error||T('Permintaan gagal.','Request failed.'));return body;}
  function change(key,value){setDraft(current=>({...current,[key]:value}));setMessage('');}
  async function saveDefaults() {
    setBusy(true);
@@ -33,14 +47,46 @@ export default function Workspace({user}){
  function canLeave(){return !dirty||window.confirm(T('Ada perubahan belum disimpan. Lanjutkan tanpa menyimpan?','Unsaved changes will be lost. Continue?'));}
  async function refreshList(){setLoading(true);try{setList((await api('/api/drafts')).drafts);}catch(err){setError(err.message);}finally{setLoading(false);}}
  async function showDrafts(){setView('drafts');setError('');await refreshList();}
- async function save(){setBusy(true);setError('');setMessage('');const snapshot=structuredClone(draft);try{const parsed=draftSchema.safeParse(snapshot);if(!parsed.success)throw new Error(T('Periksa angka dan tanggal. Harga kosong diperbolehkan, angka negatif tidak.','Check numbers and dates. Blank prices are allowed; negative numbers are not.'));const body=await api(id?'/api/drafts/'+id:'/api/drafts',{method:id?'PUT':'POST',body:JSON.stringify(id?{data:parsed.data,version}:parsed.data)});setId(body.draft._id);setVersion(body.draft.version);setSaved(JSON.stringify(snapshot));setMessage(T('Draft tersimpan ke akun Anda.','Draft saved to your account.'));}catch(err){setError(err.message);}finally{setBusy(false);}}
+ async function save(automatic = false) {
+   if (saving.current || leaving.current) return;
+   saving.current = true;
+   setBusy(true);
+   if (!automatic) { setError(''); setMessage(''); }
+   try {
+     const parsed = draftSchema.safeParse(draft);
+     if (!parsed.success) throw new Error(T('Periksa angka dan tanggal.', 'Check numbers and dates.'));
+     const body = await api(id ? '/api/drafts/' + id : '/api/drafts', {
+       method: id ? 'PUT' : 'POST',
+       body: JSON.stringify(id ? { data: parsed.data, version } : parsed.data),
+     });
+     setId(body.draft._id);
+     setVersion(body.draft.version);
+     setSaved(JSON.stringify(draft));
+     if (failedDraft.current) setError('');
+     failedDraft.current = null;
+     if (!automatic) setMessage(T('Draft tersimpan ke akun Anda.', 'Draft saved to your account.'));
+   } catch (err) {
+     failedDraft.current = draft;
+     setError(err.message);
+   } finally {
+     saving.current = false;
+     setBusy(false);
+   }
+ }
+ useEffect(() => {
+   if (!dirty || busy || !validInput || failedDraft.current === draft) return;
+   const timer = setTimeout(() => save(true), 2000);
+   return () => clearTimeout(timer);
+ }, [dirty, busy, validInput, draft, id, version]);
  async function openDraft(docId){if(!canLeave())return;setBusy(true);setError('');try{const doc=(await api('/api/drafts/'+docId)).draft;const data=migrateDraft(doc.data);setDraft(data);setSaved(JSON.stringify(data));setId(doc._id);setVersion(doc.version);setView('editor');setMessage(T('Draft berhasil dimuat.','Draft loaded.'));}catch(err){setError(err.message);}finally{setBusy(false);}}
  function fresh(){if(!canLeave())return;const next=emptyPackage();next.preparedBy=user.name||'';setDraft(next);setSaved(JSON.stringify(next));setId(null);setVersion(0);setView('editor');setError('');setMessage('');}
  function add(type){const item=newItem(type);if('pax'in item)item.pax=draft.pax??1;if(type==='transport')item.days=draft.days??1;setDraft(d=>({...d,items:[...d.items,item]}));}
  async function removeDraft(doc){if(!window.confirm(T('Hapus draft ini secara permanen?','Permanently delete this draft?')))return;setBusy(true);try{await api('/api/drafts/'+doc._id,{method:'DELETE'});if(id===doc._id){const next=emptyPackage();setDraft(next);setSaved(JSON.stringify(next));setId(null);setVersion(0);}await refreshList();}catch(err){setError(err.message);}finally{setBusy(false);}}
  async function copy(){try{await navigator.clipboard.writeText(quoteText(draft,mode,lang));setMessage(T('Penawaran disalin.','Quotation copied.'));}catch{quoteRef.current?.focus();quoteRef.current?.select();setMessage(T('Tekan Ctrl+C / Command+C untuk menyalin teks yang dipilih.','Press Ctrl+C / Command+C to copy the selected text.'));}}
  async function exportFile(type){setBusy(true);setError('');try{if(!draftSchema.safeParse(draft).success)throw new Error(T('Periksa angka dan tanggal sebelum export.','Check numbers and dates before export.'));const module=await import('../lib/exports.js');await module[type](draft,lang);setMessage(T('File export disiapkan.','Export file prepared.'));}catch(err){setError(err.message||T('Export gagal.','Export failed.'));}finally{setBusy(false);}}
- async function logout(){if(!canLeave())return;setBusy(true);try{await api('/api/auth/logout',{method:'POST'});window.location.assign('/login');}catch(err){setError(err.message);setBusy(false);}}
+ async function logout(){if(!canLeave())return;setBusy(true);try{await api('/api/auth/logout',{method:'POST'});if(typeof BroadcastChannel==='function'){
+ const channel=new BroadcastChannel('travel-'+user.id);channel.postMessage('logout');channel.close();
+ }expire();}catch(err){setError(err.message);setBusy(false);}}
  const selectedList=list.filter(d=>(d.data.title+' '+d.data.client).toLowerCase().includes(search.toLowerCase()));
   const drawer = useRef(null),
     actions = useRef(null);
@@ -48,7 +94,7 @@ export default function Workspace({user}){
   const [history, setHistory] = useState(false);
   useEffect(() => {
     refreshList();
-  }, [version]);
+  }, [version, id]);
   const categories = Object.keys(labels[lang]).map((type) => {
     const rows = result.rows.filter((row) => row.type === type);
     return {
@@ -87,6 +133,13 @@ export default function Workspace({user}){
     ['clock-history', T('Riwayat', 'History'), () => drafts(true), view === 'drafts' && history],
     ['sliders', T('Pengaturan', 'Settings'), () => jump('pricing')],
   ];
+  if (user.admin) navigation.push(['people', T('Admin tim', 'Team admin'), () => {
+    drawer.current?.close();
+    setView('admin');
+    setError('');
+    setMessage('');
+    window.scrollTo(0, 0);
+  }, view === 'admin']);
   const sidebar = (
     <nav className="td-sidebar">
       <div className="td-brand">
@@ -201,6 +254,7 @@ export default function Workspace({user}){
   );
   return (
     <div className="td-dashboard">
+      <SessionGuard {...{user, expire, logout, T, dirty}} />
       <aside className="td-desktop">
         <div className="td-rail">
           <button aria-label="TravelDev" onClick={() => jump('calculator')}>
@@ -274,7 +328,7 @@ export default function Workspace({user}){
             <Icon name="list" />
           </button>
           <strong className="mr-auto text-lg tracking-tight lg:hidden">TravelDev</strong>
-          <label className="td-search">
+          {view === 'admin' ? <strong className="mr-auto">Admin</strong> : <label className="td-search">
             <Icon name="search" />
             <input
               type="search"
@@ -289,7 +343,7 @@ export default function Workspace({user}){
                 }
               }}
             />
-          </label>
+          </label>}
           <span className="td-caption hidden xl:block">Internal</span>
           <select aria-label="Bahasa / Language" id="language" value={lang} onChange={(e) => setLang(e.target.value)}>
             <option value="id">Indonesia</option>
@@ -320,7 +374,9 @@ export default function Workspace({user}){
           )}
         </div>
         <div key={view} className="grid min-w-0 grid-cols-1 gap-6">
-          {view === 'drafts' ? (
+          {view === 'admin' && user.admin ? (
+            <AdminPanel {...{user, api, T, lang}} />
+          ) : view === 'drafts' ? (
             <section className="card">
               <div className="section-heading">
                 <h1>{history ? T('Riwayat perubahan terakhir', 'Recently updated') : T('Draft saya', 'My drafts')}</h1>
@@ -369,7 +425,7 @@ export default function Workspace({user}){
                       <Icon name="cloud-arrow-down" />
                     </span>
                     <strong>{T('Simpan & ekspor', 'Save & export')}</strong>
-                    <button className="td-back" disabled={busy} onClick={save}>
+                    <button className="td-back" disabled={busy} onClick={() => save()}>
                       {busy ? T('Memproses…', 'Processing…') : T('Simpan draft', 'Save draft')}
                     </button>
                     <button className="td-back mt-auto pt-2" onClick={() => jump('exports')}>
@@ -643,7 +699,7 @@ export default function Workspace({user}){
                     'Review and copy the text to send to your client.',
                   )}
                 </p>
-                <button className="button mb-4" disabled={busy} onClick={save}>
+                <button className="button mb-4" disabled={busy} onClick={() => save()}>
                   {T('Simpan draft', 'Save draft')}
                 </button>
                 <div className="section-heading">
@@ -871,7 +927,7 @@ function Summary({ T, user, draft, result, price, categories, lang, busy, status
         <small className="text-center text-slate-600">
           {T('Pengiriman manual lewat salin teks.', 'Send manually using copied text.')}
         </small>
-        <button className="button" disabled={busy} onClick={save}>
+        <button className="button" disabled={busy} onClick={() => save()}>
           <Icon name="cloud-check" />
           {T('Simpan draft', 'Save draft')}
         </button>

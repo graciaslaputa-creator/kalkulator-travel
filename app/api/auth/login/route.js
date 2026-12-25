@@ -1,3 +1,4 @@
+import { logActivity } from '../../../../lib/activity.js';
 import { authTiming } from '../../../../lib/auth-timing.js';
 import { compare } from 'bcryptjs';
 import { z } from 'zod';
@@ -23,7 +24,7 @@ export async function POST(request){
   if(limit.attempts>10)return json({error:'Terlalu banyak percobaan. Coba lagi dalam 15 menit.'},429);
   timing.mark('rateLimit');
   stage='login.find-user';
-  const user=await db.collection('users').findOne({email,disabled:{$ne:true}},{projection:{passwordHash:1}});
+  const user=await db.collection('users').findOne({email,disabled:{$ne:true}},{projection:{passwordHash:1,revision:1}});
   // Fixed valid bcrypt hash avoids skipping the password work for unknown accounts.
   const hash=user?.passwordHash||'$2b$12$7W7Hfd5sDflD4tV7zxpEdeDkEpHgq1qJpc/Kj5C1E4GqjZgoY7NeC';
   timing.mark('findUser');
@@ -33,6 +34,7 @@ export async function POST(request){
   if(!user||!valid)return json({error:'Email atau kata sandi salah.'},401);
   stage='login.create-session';
   const session=await createSession(user),response=json({ok:true});
+  await logActivity(db,{email},'Masuk');
   timing.mark('session');
   stage='login.set-cookie';
   response.cookies.set(cookieName,session.token,cookieOptions(session.expiresAt));return response;

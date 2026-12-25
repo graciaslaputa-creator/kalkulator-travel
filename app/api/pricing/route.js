@@ -1,3 +1,4 @@
+import { logActivity } from '../../../lib/activity.js';
 import { ObjectId } from 'mongodb';
 import { currentUser } from '../../../lib/auth.js';
 import { database } from '../../../lib/mongodb.js';
@@ -17,6 +18,7 @@ export async function PUT(request) {
       { $set: { pricingDefaults: parsed.data } },
     );
     if (!result.matchedCount) return json({ error: 'Silakan login kembali.' }, 401);
+    await logActivity(db,user,'Mengatur harga');
     return json({ pricingDefaults: parsed.data });
   } catch (error) {
     return failure(error);

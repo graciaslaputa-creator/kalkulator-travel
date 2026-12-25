@@ -1,3 +1,4 @@
+import { logActivity } from '../../../lib/activity.js';
 import { currentUser } from '../../../lib/auth.js';
 import { database } from '../../../lib/mongodb.js';
 import { ownerFilter,saveDraft,serialize } from '../../../lib/drafts.js';
@@ -10,5 +11,7 @@ export async function GET(){
 export async function POST(request){
  if(!sameOrigin(request))return json({error:'Permintaan tidak diizinkan.'},403);
  const user=await currentUser();if(!user)return json({error:'Silakan login kembali.'},401);
- try{return json({draft:await saveDraft(await database(),user.id,await readJSON(request))},201);}catch(error){if(error?.name==='ZodError')return json({error:'Periksa data dan nilai angka yang dimasukkan.',issues:error.issues},400);return failure(error);}
+ try{const db=await database(),draft=await saveDraft(db,user.id,await readJSON(request));
+ await logActivity(db,user,'Membuat draft',draft._id);
+ return json({draft},201);}catch(error){if(error?.name==='ZodError')return json({error:'Periksa data dan nilai angka yang dimasukkan.',issues:error.issues},400);return failure(error);}
 }

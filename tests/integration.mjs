@@ -10,7 +10,7 @@ const client=new MongoClient(server.getUri());await client.connect();const db=cl
 const accounts=[{_id:new ObjectId(),email:'a@example.test',name:'A'},{_id:new ObjectId(),email:'b@example.test',name:'B'}];
 const password='Internal test password 2027!';for(const a of accounts)await db.collection('users').insertOne({...a,passwordHash:await hash(password,12)});
 const port=4387,base=`http://127.0.0.1:${port}`;
-let output='';const app=spawn(process.execPath,['node_modules/next/dist/bin/next','start','-H','127.0.0.1','-p',String(port)],{env:{...process.env,MONGODB_URI:server.getUri(),MONGODB_DB:'travel_dev_test',AUTH_SECRET:randomBytes(48).toString('base64'),APP_URL:base},stdio:['ignore','pipe','pipe']});app.stdout.on('data',b=>output+=b);app.stderr.on('data',b=>output+=b);
+let output='';const app=spawn(process.execPath,['node_modules/next/dist/bin/next','start','-H','127.0.0.1','-p',String(port)],{env:{...process.env,MONGODB_URI:server.getUri(),MONGODB_DB:'travel_dev_test',AUTH_SECRET:randomBytes(48).toString('base64'),APP_URL:base,ADMIN_EMAIL:accounts[1].email},stdio:['ignore','pipe','pipe']});app.stdout.on('data',b=>output+=b);app.stderr.on('data',b=>output+=b);
 try{
  let ready=false;for(let i=0;i<80;i++){try{const r=await fetch(base+'/login');if(r.ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,250));}assert(ready,'Application failed to start: '+output);
  async function request(path,{cookie,method='GET',body,origin=base}={}){const response=await fetch(base+path,{method,headers:{...(cookie?{Cookie:cookie}:{}),...(method!=='GET'?{Origin:origin,'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});return response;}
@@ -45,6 +45,60 @@ try{
  const page=await (await request('/',{cookie:cookieA})).text();assert(page.includes('Travel'));assert(page.includes('Akses cepat'));assert(!page.includes('Rp1.500.000'));
  assert.equal(page.match(/class="td-icon ferry"><svg/g)?.length,2);
  assert(page.includes('Mata uang jual') && page.includes('Metode harga jual'));
+ // Staff cannot use the admin API, and the admin preview never grants write access.
+ assert(!page.includes('Admin tim'));
+ assert((await (await request('/',{cookie:cookieB})).text()).includes('Admin tim'));
+ const admin=(body,cookie=cookieB,origin=base)=>request('/api/admin',{cookie,method:'POST',body,origin});
+ const staff={action:'create',name:'C',email:'c@example.test',password};
+ assert.equal((await request('/api/admin',{cookie:cookieA})).status,403);
+ assert.equal((await admin(staff,cookieA)).status,403);
+ assert.equal((await admin(staff,cookieB,'https://other.test')).status,403);
+ assert.equal((await admin({...staff,password:'short'})).status,400);
+ assert.equal((await admin(staff)).status,201);
+ assert.equal((await admin(staff)).status,409);
+ const dashboard=await (await request('/api/admin',{cookie:cookieB})).json();
+ assert.equal(dashboard.users.length,3);
+ assert.equal(dashboard.drafts[0]._id,created._id);
+ assert(dashboard.activity.some(entry=>entry.target===staff.email));
+ assert(!JSON.stringify(dashboard).includes('passwordHash'));
+ assert(!JSON.stringify(dashboard).includes(password));
+ const detail='/api/admin?draft='+created._id;
+ assert.equal((await request(detail,{cookie:cookieA})).status,403);
+ assert.equal((await (await request(detail,{cookie:cookieB})).json()).data.title,blank.title);
+ const id=dashboard.users.find(u=>u.email===staff.email)._id;
+ const cookieC=await login(staff.email);
+ assert.equal((await admin({action:'status',id:String(accounts[1]._id),disabled:true})).status,403);
+ assert.equal((await admin({action:'status',id,disabled:true})).status,200);
+ assert.equal((await request('/api/drafts',{cookie:cookieC})).status,401);
+ assert.equal((await admin({action:'status',id,disabled:false})).status,200);
+ assert.equal((await request('/api/drafts',{cookie:cookieC})).status,401);
+ const newCookie=await login(staff.email);
+ const resetPassword=password+'new';
+ assert.equal((await admin({action:'reset',id,password:resetPassword})).status,200);
+ assert.equal((await request('/api/drafts',{cookie:newCookie})).status,401);
+ const signIn=p=>request('/api/auth/login',{method:'POST',body:{email:staff.email,password:p}});
+ assert.equal((await signIn(password)).status,401);
+ assert.equal((await signIn(resetPassword)).status,200);
+
+ const sessionFilter={userId:accounts[1]._id};
+ const sessions=db.collection('sessions');
+ const initial=await sessions.findOne(sessionFilter);
+ assert(Math.abs(initial.expiresAt-initial.idleAt-(480-5)*60000)<1000);
+ const activity='/api/auth/activity';
+ const touch=()=>request(activity,{cookie:cookieB,method:'POST',body:{age:0}});
+ const nearEnd=new Date(Date.now()+30000);
+ await sessions.updateOne(sessionFilter,{$set:{idleAt:nearEnd}});
+ assert.equal((await request(activity,{cookie:cookieB})).status,200);
+ assert.equal(+(await sessions.findOne(sessionFilter)).idleAt,+nearEnd);
+ assert.equal((await touch()).status,200);
+ const renewed=await sessions.findOne(sessionFilter);
+ assert(renewed.idleAt.getTime()>Date.now()+290000);
+ assert.equal(+renewed.expiresAt,+initial.expiresAt);
+ await sessions.updateOne(sessionFilter,{$set:{idleAt:new Date(0)}});
+ assert.equal((await touch()).status,401);
+ assert.equal((await request('/api/admin',{cookie:cookieB})).status,401);
+ assert.equal((await request('/api/drafts',{cookie:cookieB})).status,401);
+ await sessions.updateOne(sessionFilter,{$set:{idleAt:renewed.idleAt}});
  assert.equal((await request('/api/auth/logout',{cookie:cookieA,method:'POST'})).status,200);
  assert.equal((await request('/api/drafts',{cookie:cookieA})).status,401);
  await db.collection('users').updateOne({_id:accounts[1]._id},{$set:{disabled:true}});
@@ -54,5 +108,5 @@ try{
  await db.collection('sessions').updateOne({userId:accounts[1]._id},{$set:{expiresAt:new Date(0)}});
  assert.equal((await request('/api/drafts',{cookie:cookieB})).status,401);
  for(let i=0;i<11;i++){response=await request('/api/auth/login',{method:'POST',body:{email:'rate@example.test',password:'wrong'}});}assert.equal(response.status,429);
- console.log('PASS: production HTTP login, secure cookie, CSRF origin checks, draft save/reload, incomplete pricing, account isolation, conflict checks, logout revocation and login throttling.');
+ console.log('PASS: admin access, account management, idle expiry, production HTTP login, secure cookie, CSRF origin checks, draft save/reload, incomplete pricing, account isolation, conflict checks, logout revocation and login throttling.');
 }finally{app.kill('SIGTERM');await new Promise(resolve=>{if(app.exitCode!==null)resolve();else app.once('exit',resolve);});await client.close();await server.stop();}
